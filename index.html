@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>우리의 상하이 여행</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  /* Leaflet 1.9.4 기본 스타일 (공개 페이지는 외부 CSS를 못 불러와서 필요한 부분만 직접 포함) */
+  .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; }
+  .leaflet-container { overflow: hidden; -webkit-tap-highlight-color: transparent; outline-offset: 1px; }
+  .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { user-select: none; -webkit-user-drag: none; }
+  .leaflet-container img.leaflet-tile, .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-tile-pane img { max-width: none !important; max-height: none !important; width: auto; padding: 0; }
+  .leaflet-container img.leaflet-tile { width: 256px; height: 256px; }
+  .leaflet-tile { filter: inherit; visibility: hidden; }
+  .leaflet-tile-loaded { visibility: inherit; }
+  .leaflet-touch-zoom { touch-action: pan-x pan-y; }
+  .leaflet-touch-drag, .leaflet-touch-drag.leaflet-touch-zoom { touch-action: none; }
+  .leaflet-pane { z-index: 400; }
+  .leaflet-tile-pane { z-index: 200; }
+  .leaflet-overlay-pane { z-index: 400; }
+  .leaflet-shadow-pane { z-index: 500; }
+  .leaflet-marker-pane { z-index: 600; }
+  .leaflet-tooltip-pane { z-index: 650; }
+  .leaflet-popup-pane { z-index: 700; }
+  .leaflet-map-pane canvas { z-index: 100; }
+  .leaflet-map-pane svg { z-index: 200; }
+  .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; }
+  .leaflet-marker-icon.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive { pointer-events: auto; }
+  .leaflet-zoom-animated { transform-origin: 0 0; }
+  .leaflet-zoom-anim .leaflet-zoom-animated { transition: transform .25s cubic-bezier(0,0,.25,1); }
+  .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { transition: none; }
+  .leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; }
+  .leaflet-interactive { cursor: pointer; }
+  .leaflet-grab { cursor: grab; }
+  .leaflet-dragging .leaflet-grab { cursor: move; }
+  .leaflet-control { position: relative; z-index: 800; pointer-events: auto; float: left; clear: both; }
+  .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; }
+  .leaflet-top { top: 0; } .leaflet-right { right: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; }
+  .leaflet-right .leaflet-control { float: right; margin-right: 10px; }
+  .leaflet-left .leaflet-control { margin-left: 10px; }
+  .leaflet-top .leaflet-control { margin-top: 10px; }
+  .leaflet-bottom .leaflet-control { margin-bottom: 10px; }
+  .leaflet-bar { box-shadow: 0 1px 4px rgba(23,23,26,.25); border-radius: 8px; }
+  .leaflet-bar a { background: var(--surface); border-bottom: 1px solid var(--line); width: 32px; height: 32px; line-height: 32px; display: block; text-align: center; text-decoration: none; color: var(--ink); font: 600 18px/32px var(--font); }
+  .leaflet-bar a:first-child { border-radius: 8px 8px 0 0; }
+  .leaflet-bar a:last-child { border-bottom: 0; border-radius: 0 0 8px 8px; }
+  .leaflet-control-attribution { background: rgba(255,255,255,.8); margin: 0; padding: 0 5px; color: var(--ink-2); line-height: 1.4; }
+  .leaflet-control-attribution a { color: var(--ink-2); }
+  .leaflet-attribution-flag { display: none !important; }
+  .leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; }
+  .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; }
+  .leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; }
+  .leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; transform: rotate(45deg); }
+  .leaflet-fade-anim .leaflet-popup { opacity: 1; transition: opacity .2s linear; }
+  .leaflet-marker-icon { display: block; }
+
+  :root {
+    /* 라이트 전용 · 흰 바탕에 얇은 선과 회색 면으로 구분하는 깔끔한 여행앱 톤
+       포인트 컬러 #F0090B는 화면의 10% 안쪽(D-day, 남은 개수, 체크, 지금, 동선)에만 사용 */
+    color-scheme: light;
+    --bg: #F9F9F9;
+    --surface: #FFFFFF;
+    --accent-line: #FFD3D3;
+    --surface-2: #F5F6F8;
+    --line: #ECEDF0;
+    --ink: #111214;
+    --ink-2: #4E5560;
+    --ink-3: #8B919A;
+    --mute: #888888;
+    --hero-top: #FFE2E1;
+    --hero-mid: #FFF2F1;
+    --float: 0 6px 20px rgba(17,18,20,.10);
+    --accent: #F0090B;
+    --accent-soft: #FFEFEF;
+    --transit: #5C5C66;
+    --transit-soft: #EDEDF0;
+    --warn: #F0090B;
+    --warn-soft: #FFEFEF;
+    --info: #5C5C66;
+    --info-soft: #F2F2F4;
+    --ok: #17171A;
+    --ok-soft: #F2F2F4;
+    --now: #F0090B;
+    --shadow: 0 0 0 1px var(--line); /* 그림자 대신 얇은 테두리 */
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: "Pretendard Variable", Pretendard, "Noto Sans KR", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-local: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .app { max-width: 440px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .local { font-family: var(--font-local); }
+  .icon { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 여행 헤더 */
+  .hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px 24px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(180deg, var(--hero-top) 0%, var(--hero-mid) 55%, var(--bg) 100%); }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); background: rgba(255,255,255,.85); padding: 5px 12px; border-radius: 999px; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(240,9,11,.08); }
+  .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .hero h1 { margin: 0; font-size: 26px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
+  .hero-date { font-size: 14px; color: var(--ink-2); }
+  .sync { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+  .sync::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+  .sync[data-s="shared"]::before { background: #1FA463; }
+  .live-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .switch { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
+  .live-toggle[aria-pressed="true"] .switch { background: var(--now); }
+  .live-toggle[aria-pressed="true"] .switch::after { transform: translateX(14px); }
+
+  /* 일자 칩 */
+  /* 가로 폭에 맞춰 가변: 활성 칩은 날짜까지 보여서 넓고, 나머지는 남은 폭을 나눠 가짐 */
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+  .daybar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); padding: 8px 20px 10px; display: flex; gap: 4px; }
+  .daychip { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .daychip[aria-selected="true"] { flex: 0 0 auto; padding: 0 12px; background: var(--accent); border-color: var(--accent); color: #FFFFFF; font-weight: 700; }
+
+  /* 일자 요약 */
+  .day-head { padding: 12px 20px 4px; display: flex; flex-direction: column; gap: 12px; }
+  .day-title { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .day-theme { flex: 1; min-width: 0; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badges { flex: none; display: flex; gap: 6px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+  /* 이날 확인할 것 배너 → 바텀시트 */
+  .check-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px 14px 12px; background: var(--surface); border: 1px solid var(--accent-line); border-radius: 14px; }
+  .cb-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); flex: none; }
+  .cb-ic .icon { width: 20px; height: 20px; }
+  .cb-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
+  .cb-count { flex: none; font-size: 14px; font-weight: 600; color: var(--ink-3); }
+  .cb-count em { font-style: normal; font-weight: 800; color: var(--accent); }
+  .check-banner > .icon { color: var(--ink-3); width: 18px; height: 18px; margin-left: -6px; }
+  .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
+  .sh-head h4 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  .sh-sub { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+  .clist { display: flex; flex-direction: column; }
+  .citem { display: flex; align-items: flex-start; gap: 12px; width: 100%; text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink); }
+  .clist > :last-child { border-bottom: 0; }
+  .citem p { margin: 0; flex: 1; min-width: 0; }
+  .citem .dot { width: 20px; height: 20px; flex: none; display: grid; place-items: center; }
+  .citem .dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+  .citem .box { width: 20px; height: 20px; }
+  .citem[aria-checked="true"] p { color: var(--ink-3); text-decoration: line-through; }
+  .elist { display: flex; flex-direction: column; gap: 8px; }
+  .erow { display: flex; align-items: center; gap: 4px; }
+  .erow .inp { flex: 1; }
+  .erow select.inp { flex: none; width: 92px; padding-right: 6px; }
+  .erow-stack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .empty { margin: 0; padding: 20px 0; text-align: center; font-size: 14px; color: var(--ink-3); }
+  .text-btn { flex: none; height: 28px; padding: 0 2px; font-size: 13px; font-weight: 500; color: var(--mute); }
+  .text-btn:hover { color: var(--ink-2); }
+  .text-btn.done { color: var(--accent); font-weight: 700; }
+
+  /* 타임라인 / 지도 전환 */
+  .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 12px; padding: 4px; }
+  .seg button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink-3); }
+  .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(17,18,20,.08); }
+
+  /* 지도 */
+  .mapwrap { padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .mapbox { display: flex; flex-direction: column; gap: 6px; }
+  .pop-links { display: flex; gap: 12px; margin-top: 6px; }
+  .pop-links button { font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .pop a { margin-top: 0 !important; }
+  .map { height: 240px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: var(--surface-2); z-index: 0; }
+  .map .leaflet-tile-pane, .map .leaflet-image-layer { filter: saturate(.55) contrast(.95); }
+  .leaflet-container img.leaflet-image-layer { max-width: none !important; max-height: none !important; }
+  .map { background: #F2EFE9; }
+  .map.no-tiles { background-color: var(--surface); background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; }
+  .map.no-tiles .leaflet-tile-pane, .map.no-tiles .leaflet-control-attribution { display: none; }
+  .map-note { margin: 0; font-size: 11px; color: var(--ink-3); }
+  .pin { width: 28px; height: 28px; border-radius: 999px; white-space: nowrap; background: var(--ink); color: var(--bg); font: 700 13px/28px var(--font); text-align: center; border: 2px solid var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,.25); transition: transform .15s; }
+  .pin.now { background: var(--now); color: #fff; }
+  .pin.past { opacity: .45; }
+  .pin.active { transform: scale(1.25); background: var(--accent); color: #fff; }
+  .leaflet-div-icon { background: none; border: 0; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: var(--float); }
+  .leaflet-popup-content { margin: 12px 14px; font-family: var(--font); font-size: 13px; line-height: 1.45; }
+  .pop b { display: block; font-size: 14px; }
+  .pop .local { color: var(--ink-2); display: block; }
+  .pop a { color: var(--accent); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 4px; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--ink-3); }
+  .leaflet-control-attribution { font-size: 9px; }
+  .stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .stop { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .stops li:last-child .stop { border-bottom: 0; }
+  .stop-n { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .stop-n.none { background: var(--surface-2); color: var(--ink-3); }
+  .stop-n.now { background: var(--now); color: #fff; }
+  .stop-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .stop-txt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stop-txt span { font-size: 12px; color: var(--ink-3); }
+  .stop.active { background: var(--accent-soft); }
+  .stop-move { font-size: 11px; color: var(--transit); font-weight: 600; flex: none; }
+
+  /* 타임라인 */
+  .timeline { padding: 16px 20px 24px; display: flex; flex-direction: column; }
+  .row { display: block; }
+  .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0; display: flex; flex-direction: column; position: relative; border: 1.5px solid transparent; }
+  /* 타임라인: 왼쪽 번호 레일 + 카드 */
+  .timeline { position: relative; }
+  .tl-row, .tl-transit { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; position: relative; }
+  .tl-rail { position: relative; display: flex; justify-content: center; }
+  .tl-rail::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--line); transform: translateX(-1px); }
+  .timeline > .tl-row:first-child .tl-rail::before { top: 50%; }
+  .tl-row.last .tl-rail::before { bottom: 50%; }
+  .tl-row .tl-rail { align-items: center; }
+  .tl-n { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 4px var(--bg); }
+  .tl-row.is-now .tl-n { background: var(--now); }
+  .tl-row.is-past .tl-n { background: var(--ink-3); }
+  .tl-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; padding: 16px 18px; }
+  .tl-title { font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+  .tl-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 13px; color: var(--ink-3); }
+  .tl-meta em { font-style: normal; font-weight: 600; color: var(--accent); }
+  .tl-transit .tl-rail { align-items: center; }
+  .tl-tic { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 1px solid #D5D8DD; color: var(--ink-2); display: grid; place-items: center; }
+  .tl-tic .icon { width: 14px; height: 14px; }
+  .tl-ttext { align-self: center; padding: 14px 0; font-size: 12px; font-weight: 600; color: var(--transit); }
+  .tl-gap { height: 12px; }
+  .tl-gap, .tl-transit { position: relative; }
+  .tl-gap::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; border-left: 2px solid var(--line); }
+  .timeline > :last-child.tl-gap::before { display: none; }
+
+  /* 일정 상세 바텀시트 */
+  .bs-head { display: flex; flex-direction: column; gap: 4px; }
+  .bs-n { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+  .bs-head h4 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+  .bs-sub { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .bs-foot { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom, 0px)); margin: 4px -20px calc(-24px - env(safe-area-inset-bottom, 0px)); padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); }
+  .btn.wide { width: 100%; height: 52px; font-size: 16px; }
+  .flight-entry { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+  .fe-ic { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+  .fe-ic .icon { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .fe-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fe-txt b { font-size: 14px; }
+  .fe-txt span { font-size: 12px; color: var(--ink-2); }
+  .flight-entry > .icon { color: var(--ink-3); }
+
+  /* 항공편 정보 */
+  .editor.flight { z-index: 85; }
+  .fl-card { background: var(--surface); border-radius: 18px; box-shadow: 0 2px 12px rgba(17,18,20,.08); overflow: hidden; }
+  .fl-head { background: var(--accent); color: #FFFFFF; padding: 22px 24px; display: flex; flex-direction: column; gap: 2px; }
+  .fl-head b { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .fl-head span { font-size: 14px; opacity: .9; }
+  .fl-route { padding: 24px 20px; display: flex; flex-direction: column; position: relative; }
+  .fl-stop { display: grid; grid-template-columns: 64px 14px 1fr; column-gap: 12px; }
+  .fl-time { display: flex; flex-direction: column; text-align: right; }
+  .fl-time b { font-size: 18px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .fl-time span { font-size: 12px; color: var(--accent); }
+  .fl-dot { position: relative; }
+  .fl-dot::before { content: ""; position: absolute; top: 8px; left: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .fl-place { display: flex; flex-direction: column; gap: 1px; }
+  .fl-city { font-size: 13px; color: var(--ink-2); }
+  .fl-place b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .fl-en { font-size: 13px; color: var(--ink-3); }
+  .fl-term { font-size: 12px; color: var(--ink-3); }
+  .fl-dur { margin: 14px 0 14px 90px; }
+  .fl-dur span { display: inline-block; font-size: 13px; font-weight: 600; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+  .fl-route::before { content: ""; position: absolute; left: 103px; top: 36px; bottom: 60px; border-left: 2px dotted #D5D8DD; }
+  .fl-note { margin: 0; font-size: 12px; color: var(--ink-3); }
+
+  /* 아코디언 */
+  .acc-head { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px 14px 14px; border-radius: var(--radius); }
+  .acc-n { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--ink); color: #FFFFFF; font-size: 13px; font-weight: 700; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  .card.is-now .acc-n { background: var(--now); }
+  .acc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .acc-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .acc-line b { font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+  .acc-line .tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .acc-sub { font-size: 13px; color: var(--ink-2); }
+  .acc-chev { width: 18px; height: 18px; color: var(--ink-3); transform: rotate(90deg); transition: transform .2s; }
+  .card.open .acc-chev { transform: rotate(-90deg); }
+  .acc-body { display: none; flex-direction: column; gap: 12px; padding: 2px 16px 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .card.open .acc-body { display: flex; }
+  .acc-tools { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-top: -6px; }
+  .acc-desc { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .acc-tools-r { display: flex; align-items: center; gap: 8px; flex: none; }
+  @media (prefers-reduced-motion: reduce) { .acc-chev { transition: none; } }
+  .card.is-now { border-color: var(--now); }
+  .card.is-past { opacity: .55; }
+  .now-label { position: absolute; top: -9px; left: 12px; font-size: 11px; font-weight: 700; color: #fff; background: var(--now); padding: 1px 8px; border-radius: 999px; }
+  .next-label { position: absolute; top: -9px; left: 12px; font-size: 11px; font-weight: 700; color: var(--now); background: var(--surface); border: 1px solid var(--now); padding: 0 8px; border-radius: 999px; }
+  .card-head { display: flex; align-items: flex-start; gap: 8px; }
+  .edited { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+
+  /* 일정 수정 풀 레이어 */
+  .editor { position: fixed; inset: 0; z-index: 65; background: var(--bg); display: none; }
+  .editor.open { display: block; animation: ed-in .22s ease; }
+  @keyframes ed-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .ed-inner { max-width: 440px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; background: var(--surface); padding-top: env(safe-area-inset-top, 0px); }
+  .ed-body { background: var(--bg); }
+  .ed-top { flex: none; height: 56px; display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .ed-top h2 { margin: 0; font-size: 16px; text-align: center; }
+  .ed-close { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink); border-radius: 10px; }
+  .ed-close .icon { width: 22px; height: 22px; }
+  .ed-save { justify-self: end; height: 40px; padding: 0 10px; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .ed-body { flex: 1; overflow-y: auto; padding: 20px 20px calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 22px; overscroll-behavior: contain; }
+  .ed-sec { display: flex; flex-direction: column; gap: 8px; }
+  .ed-sec-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .ed-sec-head h3 { margin: 0; font-size: 14px; }
+  .ed-sec-head span { font-size: 12px; color: var(--ink-3); }
+  .ed-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .fld { display: flex; flex-direction: column; gap: 6px; }
+  .fld > span { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+  .fld > span em { font-style: normal; font-weight: 400; color: var(--ink-3); margin-left: 4px; }
+  .inp { width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px; outline: none; transition: border-color .15s, background .15s; }
+  .inp::placeholder { color: var(--ink-3); }
+  .inp:focus { border-color: var(--ink); background: var(--surface); }
+  .inp.local { font-family: var(--font-local); }
+  .inp:disabled { background: var(--surface-2); color: var(--ink-3); }
+  .ed-group-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: -4px; }
+  .ed-del { width: 36px; height: 36px; flex: none; display: grid; place-items: center; color: var(--ink-3); border-radius: 8px; }
+  .ed-del:hover { color: var(--accent); background: var(--accent-soft); }
+  .ed-row { display: flex; align-items: center; gap: 4px; }
+  .ed-row + .ed-row { margin-top: -4px; }
+  .ed-add { display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; border: 1px dashed #C4C8CF; border-radius: 12px; background: transparent; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .ed-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ed-tag { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .ed-tag[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .seg.three { grid-template-columns: repeat(3, 1fr); }
+  .ed-reset { align-self: center; font-size: 13px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+  .ed-empty { font-size: 13px; color: var(--ink-3); margin: 0; }
+  .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .btn { height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700; background: var(--surface-2); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--surface); }
+  .card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .card-title h3 { margin: 0; font-size: 16px; line-height: 1.4; letter-spacing: -0.01em; }
+  .card-title p { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--ink-2); }
+  .tag.reserve, .tag.deadline, .tag.passport { background: var(--accent-soft); color: var(--accent); }
+
+  .places { display: flex; flex-direction: column; gap: 6px; }
+  .place { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 8px 8px 12px; }
+  .place-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .place-txt small { font-size: 11px; color: var(--ink-3); }
+  .place-txt .local { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .place-txt .addr { font-size: 12px; color: var(--ink-2); font-weight: 400; }
+  .place-actions { display: flex; gap: 2px; flex: none; }
+  .pa { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--ink-2); }
+  .pa:hover, .pa:focus-visible { background: var(--surface); color: var(--ink); }
+  .place.phrase { background: var(--surface); border: 1px dashed var(--line); }
+
+  .notes { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .notes li { font-size: 13px; color: var(--ink-2); padding-left: 12px; position: relative; }
+  .notes li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--ink-3); }
+  .more { font-size: 12px; font-weight: 600; color: var(--ink-3); align-self: flex-start; }
+
+  .alt { border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .alt-when { font-size: 11px; font-weight: 700; color: var(--transit); display: flex; align-items: center; gap: 4px; }
+  .alt-main { display: flex; align-items: center; gap: 8px; }
+  .alt-main div { flex: 1; min-width: 0; }
+  .alt-main b { font-size: 14px; display: block; }
+  .alt-main .local { font-size: 13px; color: var(--ink-2); }
+  .alt-note { font-size: 12px; color: var(--ink-3); }
+
+  .tasks { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .task { display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 4px 0; font-size: 13px; }
+  .box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--ink-3); flex: none; margin-top: 1px; display: grid; place-items: center; color: #fff; }
+  .task[aria-checked="true"] .box, .citem[aria-checked="true"] .box { background: var(--accent); border-color: var(--accent); }
+  .task[aria-checked="true"] .task-txt { color: var(--ink-3); text-decoration: line-through; }
+  .task-txt small { display: block; font-size: 11px; color: var(--ink-3); text-decoration: none; }
+  .crosslink { font-size: 12px; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; }
+
+  .transit { min-height: 56px; }
+  .transit-line { position: relative; }
+  /* 위아래 카드 테두리에 닿는 연결선 — 카드 선보다 조금 진하게 */
+  .transit-line::after { content: ""; position: absolute; left: 26px; top: 0; bottom: 0; border-left: 2px dotted #C4C8CF; }
+  .transit-pill { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--transit); padding: 18px 0 18px 14px; }
+  .transit-pill .ic { width: 24px; height: 24px; border-radius: 50%; background: var(--transit-soft); display: grid; place-items: center; }
+  .gap { height: 12px; }
+
+  /* 준비 탭 */
+  .page { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px 24px; display: flex; flex-direction: column; gap: 24px; background: linear-gradient(180deg, var(--hero-top) 0, var(--hero-mid) 120px, var(--bg) 240px) no-repeat; }
+  .page h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .section { display: flex; flex-direction: column; gap: 10px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; }
+  .section-head h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .section-head span { font-size: 12px; color: var(--ink-3); }
+  .panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 16px; display: flex; flex-direction: column; }
+  .panel .task { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .panel .task:last-child { border-bottom: 0; }
+  .day-ref { font-size: 11px; font-weight: 700; color: var(--ink-2); margin-right: 4px; }
+  .progress { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; }
+  .progress-top b { color: var(--accent); }
+  .progress-top em { font-style: normal; font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
+  .app-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .app-row:last-child { border-bottom: 0; }
+  .app-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink-2); flex: none; }
+  .app-row b { font-size: 14px; display: block; }
+  .app-row b em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); margin-left: 6px; }
+  .app-row p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+  /* 현지어 주소 탭 */
+  .addr-page .place { background: var(--surface); box-shadow: var(--shadow); padding: 10px 8px 10px 14px; }
+  .search { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 0 12px; border: 1px solid var(--line); }
+  .search input { flex: 1; border: 0; background: none; font: inherit; color: var(--ink); padding: 12px 0; outline: none; min-width: 0; }
+
+  /* 하단 탭 */
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: 20; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+  .tab .icon { width: 22px; height: 22px; }
+  .tab[aria-selected="true"] { color: var(--ink); }
+
+  /* 바텀시트 */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 75; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet { position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 100%); width: 100%; max-width: 440px; z-index: 80; background: var(--surface); border-radius: 24px 24px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); transition: transform .25s ease; max-height: 80vh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sheet.open { transform: translate(-50%, 0); }
+  .grip { width: 36px; height: 4px; border-radius: 999px; background: var(--line); align-self: center; margin-bottom: 4px; }
+  .sheet h4 { margin: 0; font-size: 17px; }
+  .sheet .desc { margin: -6px 0 0; font-size: 13px; color: var(--ink-2); }
+  .sheet-list { display: flex; flex-direction: column; gap: 8px; }
+  .action { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; background: var(--surface-2); border-radius: 12px; }
+  .action .ic { width: 32px; height: 32px; border-radius: 9px; background: var(--surface); display: grid; place-items: center; color: var(--accent); flex: none; }
+  .action b { display: block; font-size: 14px; }
+  .action span { font-size: 12px; color: var(--ink-2); }
+  .check { display: flex; gap: 10px; padding: 12px; border-radius: 12px; font-size: 13px; align-items: flex-start; }
+  .check.warn { background: var(--warn-soft); }
+  .check.info { background: var(--info-soft); }
+  .check.done { background: var(--ok-soft); }
+  .check .lv { font-size: 11px; font-weight: 700; flex: none; padding-top: 1px; }
+  .check.warn .lv { color: var(--warn); } .check.info .lv { color: var(--info); } .check.done .lv { color: var(--ok); }
+  .check.done p { text-decoration: line-through; color: var(--ink-3); }
+  .check p { margin: 0; flex: 1; }
+  .proto-note { font-size: 11px; color: var(--ink-3); text-align: center; }
+
+  /* 기사님께 보여주기 */
+  .driver { position: fixed; inset: 0; z-index: 90; background: #111; color: #fff; display: none; flex-direction: column; padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px)); gap: 16px; }
+  .driver.open { display: flex; }
+  .driver-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #aaa; }
+  .driver-close { color: #fff; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; background: #2a2a2a; }
+  .driver-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+  .driver-say { font-family: var(--font-local); font-size: 20px; color: #ccc; }
+  .driver-local { font-family: var(--font-local); font-size: clamp(36px, 11vw, 56px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .driver-addr { font-family: var(--font-local); font-size: 22px; color: #ddd; }
+  .driver-ko { font-size: 15px; color: #888; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600; padding: 10px 16px; border-radius: 999px; z-index: 95; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="hero" id="hero"></header>
+  <main id="view"></main>
+  <nav class="tabbar" role="tablist" aria-label="메인 메뉴">
+    <button class="tab" role="tab" data-tab="plan" aria-selected="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>일정</button>
+    <button class="tab" role="tab" data-tab="prep" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>준비</button>
+    <button class="tab" role="tab" data-tab="addr" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>현지어 주소</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></section>
+
+<section class="driver" id="driver" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
+  <div class="driver-top"><span>기사님께 보여주세요</span><button class="driver-close" id="driver-close">닫기</button></div>
+  <div class="driver-body">
+    <div class="driver-say">师傅，请带我去这里 👇</div>
+    <div class="driver-local" id="driver-local"></div>
+    <div class="driver-addr" id="driver-addr"></div>
+    <div class="driver-ko" id="driver-ko"></div>
+  </div>
+</section>
+
+<section class="editor" id="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title">
+  <div class="ed-inner">
+    <header class="ed-top">
+      <button class="ed-close" data-ed-act="close" aria-label="닫기"></button>
+      <h2 id="ed-title">일정 수정</h2>
+      <button class="ed-save" data-ed-act="save">저장</button>
+    </header>
+    <div class="ed-body" id="ed-body"></div>
+  </div>
+</section>
+
+<section class="editor flight" id="flight" role="dialog" aria-modal="true" aria-labelledby="fl-title">
+  <div class="ed-inner">
+    <header class="ed-top">
+      <button class="ed-close" id="fl-close" aria-label="뒤로"></button>
+      <h2 id="fl-title">항공편 정보</h2>
+      <span></span>
+    </header>
+    <div class="ed-body" id="fl-body"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const T = window.TRIP;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 아이콘 ----------
+  const P = {
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+    show: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/>',
+    spark: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    taxi: '<path d="M5 16h14M6 16l1.5-5h9L18 16"/><path d="M9 11l1-3h4l1 3"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/>',
+    walk: '<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 12l2-4 4 2 2 3M12 15l-1-4"/>',
+    branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M6 13c0-3 4-4 10-4"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    snow: '<path d="M12 2v20M4 7l16 10M20 7 4 17"/>',
+    route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    checklist: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    plane: '<path d="M10.5 21l1.5-1v-5l8 2.5V15l-8-5V4.5a1.5 1.5 0 0 0-3 0V10l-8 5v2.5L9 15v5l1.5 1z" transform="translate(1.5 0)"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  };
+  const ic = (name, cls = 'icon') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name]}</svg>`;
+
+  // 태그: 종류(회색) + 주의(레드)
+  const TAGS = {
+    flight: '항공', arrive: '도착', depart: '출발', stay: '숙소', sight: '관광', food: '음식점', meal: '식사',
+    shop: '쇼핑', view: '야경·뷰', move: '이동', reserve: '예약 필요', passport: '여권 필수', cold: '추위 대비', indoor: '실내 위주',
+  };
+  const TAG_LABEL = { ...TAGS, deadline: '출발' }; // 예전 '출발 마감' 태그는 '출발'로 표시
+  const TAG_ALERT = new Set(['reserve', 'passport']);
+  function metaHTML(b, withSub) {
+    const tags = (b.tags || []).filter((t) => TAG_LABEL[t]);
+    const plain = tags.filter((t) => !TAG_ALERT.has(t)).map((t) => TAG_LABEL[t]);
+    const alert = tags.filter((t) => TAG_ALERT.has(t)).map((t) => TAG_LABEL[t]);
+    if (!plain.length && !alert.length) return withSub && b.sub ? `<span class="tl-meta"><span>${esc(b.sub)}</span></span>` : '';
+    return `<span class="tl-meta">${plain.length ? `<span>${esc(plain.join(' · '))}</span>` : ''}${alert.map((a) => `<em>${esc(a)}</em>`).join('')}</span>`;
+  }
+  const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  // ---------- 상태 (체크 여부는 이 브라우저에만 저장) ----------
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('dbd:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('dbd:' + k, JSON.stringify(v)); } catch {} },
+  };
+  const state = {
+    tab: 'plan',
+    day: 1,
+    live: false,
+    done: new Set(store.get('done', [])),
+    open: new Set(),
+    q: '',
+  };
+
+  // 수정·체크 내용은 원본(data.js) 위에 덮어쓰는 '변경분'으로 관리
+  //  - 공유 저장소(db)를 쓸 수 있으면: 모두가 같은 변경분을 실시간으로 봄
+  //  - 쓸 수 없으면(로그아웃 등): 이 브라우저에만 저장
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps });
+  const edits = store.get('edits', {});         // '일차-순서' → 수정된 블록
+  const taskEdits = store.get('taskEdits', {}); // 할 일 id → 수정된 할 일 (null = 삭제)
+  const checkEdits = store.get('checkEdits', {}); // 일차 → 수정한 '이날 확인할 것' 목록
+  let appsEdit = store.get('apps', null);          // 수정한 필수 앱 목록
+  const newId = (i = 0) => `u${Date.now().toString(36)}${i}`;
+  function removeTask(id) {
+    delete T.tasks[id];
+    if (id.startsWith('u')) delete taskEdits[id]; else taskEdits[id] = null;
+    state.done.delete(id);
+  }
+  // 원본 + 변경분으로 화면용 데이터를 다시 만듦
+  function rebuild() {
+    T.days = clone(ORIG.days);
+    Object.entries(checkEdits).forEach(([n, list]) => { const d = T.days.find((x) => x.n === +n); if (d && Array.isArray(list)) d.checks = list; });
+    Object.entries(edits).forEach(([key, b]) => {
+      const [dn, bi] = key.split('-').map(Number);
+      const day = T.days.find((d) => d.n === dn);
+      if (day && day.blocks[bi] && b) day.blocks[bi] = b;
+    });
+    T.tasks = clone(ORIG.tasks);
+    Object.entries(taskEdits).forEach(([id, t]) => { if (t === null) delete T.tasks[id]; else if (t) T.tasks[id] = t; });
+    T.apps = Array.isArray(appsEdit) ? clone(appsEdit) : clone(ORIG.apps);
+  }
+  rebuild();
+
+  // ---------- 공유 저장 ----------
+  const COLLS = ['edits', 'tasks', 'checks', 'apps', 'done'];
+  const remote = { db: null, readOnly: false, warned: false, status: 'local', seen: {}, synced: { edits: {}, tasks: {}, checks: {}, apps: {}, done: {} }, chains: {} };
+  function currentMaps() {
+    const done = {}; state.done.forEach((id) => { done[id] = true; });
+    return { edits, tasks: taskEdits, checks: checkEdits, apps: Array.isArray(appsEdit) ? { all: appsEdit } : {}, done };
+  }
+  function writeDoc(path, value) { // 같은 문서는 한 번에 하나씩 순서대로
+    const run = () => (value === undefined ? remote.db.doc(path).delete() : remote.db.doc(path).set({ v: value }));
+    remote.chains[path] = (remote.chains[path] || Promise.resolve()).then(run).catch((e) => {
+      console.warn('write', path, e);
+      if (e?.code === 'invalid_argument') { remote.readOnly = true; setSync('readonly'); warnReadOnly(); }
+      else if (e?.code === 'unavailable' || e?.code === 'resource_exhausted') setTimeout(() => writeDoc(path, value), 1500 + Math.random() * 1500);
+      else if (e?.code === 'quota_exceeded') toast('저장 공간이 가득 차서 저장하지 못했어요');
+      else toast(`공유 저장에 실패했어요 (${e?.code || '알 수 없음'}) · 이 기기에는 저장돼 있어요`);
+    });
+  }
+  function warnReadOnly() {
+    if (remote.warned) return;
+    remote.warned = true;
+    toast('보기 권한이라 바꾼 내용은 이 기기에만 저장돼요');
+  }
+  // 바뀐 내용을 저장: 이 브라우저 + 공유 저장소(바뀐 문서만)
+  function persist() {
+    store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits);
+    store.set('apps', appsEdit); store.set('done', [...state.done]);
+    if (!remote.db) return;
+    if (remote.readOnly) return warnReadOnly();
+    const cur = currentMaps();
+    COLLS.forEach((c) => {
+      const now = cur[c], was = remote.synced[c];
+      new Set([...Object.keys(now), ...Object.keys(was)]).forEach((k) => {
+        const s = now[k] === undefined ? undefined : JSON.stringify(now[k]);
+        if (s === was[k]) return;
+        if (s === undefined) delete was[k]; else was[k] = s;
+        writeDoc(`${c}/${k}`, now[k]);
+      });
+    });
+  }
+  // 다른 사람이 바꾼 내용이 들어오면 화면에 반영
+  function onRemote(c, snap) {
+    const map = {};
+    snap.docs.forEach((d) => { const v = d.data()?.v; if (v !== undefined) map[d.id] = v; });
+    remote.synced[c] = Object.fromEntries(Object.entries(map).map(([k, v]) => [k, JSON.stringify(v)]));
+    // 처음 연결될 때: 이 기기에만 있던 변경분은 지우지 않고 공유 저장소로 올림
+    let pushUp = false;
+    if (!remote.seen[c]) {
+      remote.seen[c] = true;
+      const local = currentMaps()[c];
+      Object.keys(local).forEach((k) => { if (!(k in map)) { map[k] = clone(local[k]); pushUp = true; } });
+    }
+    const fill = (obj) => { Object.keys(obj).forEach((k) => delete obj[k]); Object.assign(obj, clone(map)); };
+    if (c === 'edits') fill(edits);
+    else if (c === 'tasks') fill(taskEdits);
+    else if (c === 'checks') fill(checkEdits);
+    else if (c === 'apps') appsEdit = map.all ? clone(map.all) : null;
+    else if (c === 'done') { state.done.clear(); Object.keys(map).forEach((k) => map[k] && state.done.add(k)); }
+    rebuild();
+    if (pushUp) persist();
+    scheduleRender();
+  }
+
+  // 저장 상태 안내 문구
+  function syncLabel() {
+    if (remote.status === 'shared') return '함께 저장 중 · 바꾼 내용이 같이 보는 사람에게 바로 보여요';
+    if (remote.status === 'readonly') return '보기 권한 · 바꾼 내용은 이 기기에만 저장돼요';
+    if (remote.status === 'connecting') return '공유 저장소에 연결하는 중…';
+    return '이 기기에 저장돼요 · 다른 사람에게는 공유되지 않아요';
+  }
+  function setSync(s) {
+    remote.status = s;
+    document.querySelectorAll('.sync').forEach((el) => { el.textContent = syncLabel(); el.dataset.s = s; });
+  }
+  // 입력 중이거나 수정 팝업이 열려 있으면 화면 갱신을 잠시 미룸
+  let renderPending = false;
+  function scheduleRender() {
+    const a = document.activeElement;
+    if (ed || (a && a.matches?.('input, textarea, select'))) { renderPending = true; return; }
+    renderPending = false;
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+    if (cs && !cs.editing) drawChecksSheet();
+    if (bs) drawBlockSheet();
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (renderPending) scheduleRender(); }, 0));
+  async function connectRemote() {
+    if (!window.claude?.use) return setSync('local');
+    setSync('connecting');
+    let db = null;
+    try { db = await window.claude.use('db'); } catch (e) { console.warn('db', e); }
+    if (!db) return setSync('local');
+    remote.db = db;
+    try {
+      const user = await window.claude.use('user');
+      if (user && (await user.can?.('data.write')) === false) remote.readOnly = true;
+    } catch (e) { console.warn('user', e); }
+    setSync(remote.readOnly ? 'readonly' : 'shared');
+    COLLS.forEach((c) => db.collection(c).onSnapshot((snap) => onRemote(c, snap), (e) => {
+      console.warn('snapshot', c, e);
+      if (e?.code === 'revoked' || e?.code === 'not_granted') setSync('local');
+    }));
+  }
+
+  // 여행 중 미리보기: 1일차 16:40으로 가정
+  const DEMO_NOW = { day: 1, min: 16 * 60 + 40 };
+
+  const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+
+  // 현지(상하이) 기준 오늘 날짜와 지금 시각 — 휴대폰 시간대 설정과 상관없이 계산
+  const TZ = 'Asia/Shanghai';
+  function localNow() {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = (t) => parts.find((p) => p.type === t).value;
+    return { iso: `${g('year')}-${g('month')}-${g('day')}`, min: +g('hour') * 60 + +g('minute') };
+  }
+  const isoDiff = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
+
+  // 카드 시작 시각 해석: 'HH:MM' 그대로, '~HH:MM'은 06:00부터, 시간 대신 쓴 말은 대략적인 시각으로
+  const WORD_TIME = { 새벽: 5 * 60, 아침: 7 * 60, 오전: 9 * 60, 점심: 12 * 60, 오후: 12 * 60, 저녁: 18 * 60, 밤: 21 * 60 };
+  function startMin(t) {
+    const m = toMin(t);
+    if (m != null) return m;
+    if (/^~\s*\d{1,2}:\d{2}$/.test(t || '')) return 6 * 60;
+    return WORD_TIME[(t || '').trim()] ?? null;
+  }
+  function endMin(b) {
+    const e = toMin(b.end);
+    if (e != null) return e;
+    const til = /^~\s*(\d{1,2}:\d{2})$/.exec(b.start || '');
+    return til ? toMin(til[1]) : null;
+  }
+
+  // 그날의 '지금'·'다음' 카드 계산
+  function dayTimeline(day, now) {
+    const r = day.blocks.map((b, i) => ({ i, s: startMin(b.start), e: endMin(b) }));
+    r.forEach((x, k) => {
+      if (x.s == null || x.e != null) return;
+      const nxt = r.slice(k + 1).find((y) => y.s != null && y.s > x.s);
+      x.e = nxt ? nxt.s : x.s + 60; // 끝 시각이 없으면 다음 카드 시작까지, 마지막 카드는 1시간
+    });
+    let nowIdx = -1, nextIdx = -1;
+    if (now && now.day === day.n) {
+      r.forEach((x) => { if (x.s != null && x.s <= now.min && now.min < x.e && (nowIdx < 0 || x.s >= r[nowIdx].s)) nowIdx = x.i; });
+      if (nowIdx >= 0) nextIdx = nowIdx + 1 < r.length ? nowIdx + 1 : -1;
+      else { const up = r.find((x) => x.s != null && x.s > now.min); nextIdx = up ? up.i : -1; } // 일정 사이 빈 시간
+    }
+    return { r, nowIdx, nextIdx };
+  }
+  const fmtDate = (iso) => { const d = new Date(iso + 'T00:00:00'); return `${d.getMonth() + 1}/${d.getDate()} ${WEEK[d.getDay()]}`; };
+  const amap = (kw) => 'https://uri.amap.com/search?keyword=' + encodeURIComponent(kw);
+
+  function nowInfo() {
+    if (state.live) return DEMO_NOW;
+    const { iso, min } = localNow();
+    const d = T.days.find((x) => x.date === iso);
+    if (d) return { day: d.n, min };
+    if (iso > T.endDate) return { day: Infinity, min }; // 여행이 끝난 뒤
+    return null;
+  }
+  { const td = nowInfo(); if (td && Number.isFinite(td.day)) state.day = td.day; } // 여행 중이면 오늘 일차부터 보여 줌
+
+  // ---------- 헤더 ----------
+  function tripStatus() {
+    if (state.live) return `여행 중 · ${DEMO_NOW.day}일차`;
+    const { iso } = localNow();
+    const today = T.days.find((x) => x.date === iso);
+    if (today) return `여행 중 · ${today.n}일차`;
+    const diff = isoDiff(T.startDate, iso);
+    return diff > 0 ? `D-${diff}` : '여행 완료';
+  }
+
+  function renderHero() {
+    const nights = T.days.length - 1;
+    $('#hero').innerHTML = `
+      <div class="hero-top">
+        <span class="status">${tripStatus()}</span>
+        <button class="live-toggle" id="live" aria-pressed="${state.live}">여행 중 미리보기 <span class="switch"></span></button>
+      </div>
+      <div>
+        <h1>${esc(T.title)}</h1>
+        <div class="hero-date">${fmtDate(T.startDate)} – ${fmtDate(T.endDate)} · ${nights}박 ${T.days.length}일 · ${esc(T.city)}</div>
+        <div class="sync" data-s="${remote.status}">${syncLabel()}</div>
+      </div>`;
+    $('#live').onclick = () => {
+      state.live = !state.live;
+      if (state.live) state.day = DEMO_NOW.day;
+      render();
+      if (state.live) setTimeout(() => $('.card.is-now')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    };
+  }
+
+  // ---------- 일정 탭 ----------
+  function openChecks(day) {
+    return day.checks.filter((c) => c.task && !state.done.has(c.task));
+  }
+
+  function placeHTML(p, opts = {}) {
+    const kw = p.addr ? `${p.local} ${p.addr}` : p.local;
+    return `
+      <div class="place ${opts.phrase ? 'phrase' : ''}">
+        <div class="place-txt">
+          <small>${esc(p.ko)}</small>
+          <span class="local">${esc(p.local)}${p.addr ? `<span class="addr"> · ${esc(p.addr)}</span>` : ''}</span>
+        </div>
+        <div class="place-actions">
+          <button class="pa" data-copy="${esc(kw)}" aria-label="${esc(p.ko)} 현지어 복사">${ic('copy')}</button>
+          ${opts.phrase ? '' : `
+          <a class="pa" href="${amap(kw)}" target="_blank" rel="noopener" aria-label="${esc(p.ko)} 고덕지도에서 열기">${ic('map')}</a>
+          <button class="pa" data-show='${esc(JSON.stringify(p))}' aria-label="${esc(p.ko)} 기사님께 보여주기">${ic('show')}</button>`}
+        </div>
+      </div>`;
+  }
+
+  function taskHTML(id, withDay = false) {
+    const t = T.tasks[id]; if (!t) return '';
+    const on = state.done.has(id);
+    return `
+      <button class="task" role="checkbox" aria-checked="${on}" data-task="${id}">
+        <span class="box">${on ? ic('check', 'icon') : ''}</span>
+        <span class="task-txt">${withDay && t.day ? `<span class="day-ref">${t.day}일차</span>` : ''}${esc(t.text)}${t.hint ? `<small>${esc(t.hint)}</small>` : ''}</span>
+      </button>`;
+  }
+
+  // 아코디언: 기본은 접힘, '지금' 일정은 처음에 펼침. 직접 접고 편 상태는 기억
+  const shut = new Set();
+  const isOpen = (key, status) => state.open.has(key) || (status === 'now' && !shut.has(key));
+  function toggleAcc(key, force) {
+    const card = document.querySelector(`.card[data-key="${key}"]`);
+    if (!card) return;
+    const open = force ?? !card.classList.contains('open');
+    if (open) { state.open.add(key); shut.delete(key); } else { state.open.delete(key); shut.add(key); }
+    card.classList.toggle('open', open);
+    card.querySelector('.acc-head')?.setAttribute('aria-expanded', open);
+  }
+
+  function blockStatus(b, i, day, now) {
+    if (!now || now.day < day.n) return '';
+    if (now.day > day.n) return 'past';
+    const t = dayTimeline(day, now);
+    if (i === t.nowIdx) return 'now';
+    if (i === t.nextIdx) return 'next';
+    const x = t.r[i];
+    return x.e != null && x.e <= now.min ? 'past' : '';
+  }
+
+  // ---------- 지도 보기 ----------
+  let mapInst = null;
+  function dropMap() { if (mapInst) { mapInst.remove(); mapInst = null; } }
+
+  // 핀 번호 = 일정 카드 순서 번호. 연달아 같은 위치면 핀 하나에 번호를 함께 표시(예: 2·3)
+  function dayPins(day, now) {
+    const pins = [];
+    day.blocks.forEach((b, i) => {
+      const p = (b.places || []).find((x) => T.geo[x.local]);
+      if (!p) return;
+      const geo = T.geo[p.local];
+      const last = pins[pins.length - 1];
+      const status = blockStatus(b, i, day, now);
+      if (last && last.geo[0] === geo[0] && last.geo[1] === geo[1]) {
+        last.nums.push(i + 1);
+        if (status === 'now') last.status = 'now';
+      } else pins.push({ geo, p, b, i, nums: [i + 1], status });
+    });
+    return pins;
+  }
+
+  function mapHTML(day) {
+    return `
+      <div class="mapbox">
+        <div id="map" class="map" role="region" aria-label="${day.n}일차 동선 지도"></div>
+      </div>`;
+  }
+
+  function initMap(day, now) {
+    dropMap();
+    const el = $('#map');
+    if (!el) return;
+    if (!window.L) { el.innerHTML = '<p class="proto-note" style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</p>'; return; }
+    const pins = dayPins(day, now);
+    if (!pins.length) { el.classList.add('no-tiles'); el.innerHTML = '<p class="proto-note" style="padding:16px">이날은 지도에 표시할 장소가 없어요.</p>'; return; }
+    // 지도 배경은 외부에서 불러오지 않고, 미리 만들어 둔 일차별 이미지를 깔아 씀
+    const img = T.mapImages?.[day.n];
+    mapInst = L.map(el, {
+      zoomControl: false, attributionControl: true,
+      minZoom: img ? img.zoom - 1 : 3, maxZoom: img ? img.zoom + 2 : 18,
+      maxBounds: img ? img.bounds : null, maxBoundsViscosity: 1,
+    });
+    mapInst.attributionControl.setPrefix(false);
+    if (img) {
+      L.imageOverlay(img.src, img.bounds, {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(mapInst);
+    } else el.classList.add('no-tiles');
+
+    if (pins.length > 1) L.polyline(pins.map((s) => s.geo), { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), weight: 3, opacity: .7, dashArray: '6 8' }).addTo(mapInst);
+
+    pins.forEach((s) => {
+      const label = s.nums.join('·');
+      const w = 28 + (s.nums.length - 1) * 16;
+      const m = L.marker(s.geo, {
+        icon: L.divIcon({ className: '', html: `<div class="pin ${s.status}" style="width:${w}px">${label}</div>`, iconSize: [w, 28], iconAnchor: [w / 2, 14] }),
+        title: s.b.title,
+      }).addTo(mapInst);
+      const kw = s.p.addr ? `${s.p.local} ${s.p.addr}` : s.p.local;
+      m.bindPopup(`<div class="pop"><b>${label}. ${esc(s.b.title)}</b><span class="local">${esc(s.p.local)}</span>
+        <span class="pop-links"><button data-goto="${day.n}-${s.i}">일정 보기</button><a href="${amap(kw)}" target="_blank" rel="noopener">고덕지도 열기</a></span></div>`, { closeButton: false, offset: [0, -10] });
+    });
+    if (pins.length === 1) mapInst.setView(pins[0].geo, 14);
+    else {
+      // 공항처럼 멀리 떨어진 항공 일정은 빼고 시내 동선에 맞춰 확대 (점선은 화면 밖으로 이어짐)
+      const city = pins.filter((s) => !(s.b.tags || []).includes('flight'));
+      const fit = city.length >= 3 ? city : pins;
+      mapInst.fitBounds(L.latLngBounds(fit.map((s) => s.geo)), { paddingTopLeft: [32, 32], paddingBottomRight: [32, 40] });
+    }
+  }
+
+  function blockHTML(b, i, day, now) {
+    const key = `${day.n}-${i}`;
+    const status = blockStatus(b, i, day, now);
+    // 일정 카드: 왼쪽 레일에 순서 번호, 카드에는 제목 + 태그(없으면 한 줄 설명). 누르면 상세 바텀시트
+    return `
+      <div class="tl-row ${status ? 'is-' + status : ''} ${i === day.blocks.length - 1 ? 'last' : ''}">
+        <div class="tl-rail"><span class="tl-n">${i + 1}</span></div>
+        <button class="card tl-card ${status ? 'is-' + status : ''}" data-block="${key}" data-key="${key}" aria-haspopup="dialog">
+          ${status === 'now' ? '<span class="now-label">지금</span>' : status === 'next' ? '<span class="next-label">다음</span>' : ''}
+          <b class="tl-title">${esc(b.title)}</b>
+          ${metaHTML(b, true)}
+          ${edits[key] ? '<span class="edited">수정됨</span>' : ''}
+        </button>
+      </div>
+      ${b.transitNext ? `
+        <div class="tl-transit">
+          <div class="tl-rail"><span class="tl-tic">${ic(b.transitNext.mode === 'taxi' ? 'taxi' : 'walk', 'icon')}</span></div>
+          <span class="tl-ttext">${esc(b.transitNext.text)}</span>
+        </div>` : '<div class="tl-gap"></div>'}`;
+  }
+
+  // 일정 상세 (바텀시트 안 내용)
+  function blockDetailHTML(b, key) {
+    const notes = b.notes || [];
+    const f = b.flight;
+    return `
+          ${f ? `<button class="flight-entry" data-flight="${key}">
+            <span class="fe-ic">${ic('plane')}</span>
+            <span class="fe-txt"><b>항공편 정보</b><span>${esc(f.airline)}${f.no ? ' ' + esc(f.no) : ''} · ${esc(f.from.time)} ${esc(airportCode(f.from.name))} → ${esc(f.to.time)} ${esc(airportCode(f.to.name))}</span></span>
+            ${ic('chev')}
+          </button>` : ''}
+          ${b.places?.length ? `<div class="places">${b.places.map((p) => placeHTML(p)).join('')}</div>` : ''}
+          ${b.phrase ? `<div class="places">${placeHTML(b.phrase, { phrase: true })}</div>` : ''}
+          ${notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+          ${(b.alternatives || []).map((a) => `
+            <div class="alt">
+              <span class="alt-when">${ic('branch', 'icon')} ${esc(a.when)} · 대안</span>
+              <div class="alt-main">
+                <div><b>${esc(a.ko)}</b><span class="local">${esc(a.local)}</span></div>
+                <div class="place-actions">
+                  <button class="pa" data-copy="${esc(a.local)}" aria-label="${esc(a.ko)} 현지어 복사">${ic('copy')}</button>
+                  <a class="pa" href="${amap(a.local)}" target="_blank" rel="noopener" aria-label="${esc(a.ko)} 고덕지도에서 열기">${ic('map')}</a>
+                </div>
+              </div>
+              ${a.note ? `<span class="alt-note">${esc(a.note)}</span>` : ''}
+            </div>`).join('')}
+          ${b.link ? `<button class="crosslink" data-goday="${b.link.day}">${ic('link')} ${esc(b.link.text)}</button>` : ''}
+          ${b.tasks?.length ? `<div class="tasks">${b.tasks.map((id) => taskHTML(id)).join('')}</div>` : ''}`;
+  }
+  const airportCode = (name) => (/\(([A-Z]{3})\)/.exec(name || '') || [])[1] || name;
+
+  // ---------- 일정 상세 바텀시트 ----------
+  let bs = null; // 열려 있는 일정 key
+  function openBlockSheet(key) {
+    bs = key;
+    drawBlockSheet();
+    $('#sheet').classList.add('open'); $('#scrim').classList.add('open');
+    $('#sheet').scrollTop = 0;
+  }
+  function drawBlockSheet() {
+    const [dn, bi] = bs.split('-').map(Number);
+    const day = T.days.find((d) => d.n === dn);
+    const b = day?.blocks[bi];
+    if (!b) return closeSheet();
+    $('#sheet').innerHTML = `
+      <div class="grip"></div>
+      <div class="bs-head">
+        <span class="bs-n">${dn}일차 · ${bi + 1}번째 일정</span>
+        <h4 id="sheet-title">${esc(b.title)}</h4>
+        ${b.sub ? `<p class="bs-sub">${esc(b.sub)}</p>` : ''}
+        ${metaHTML(b, false)}
+      </div>
+      ${blockDetailHTML(b, bs)}
+      <div class="bs-foot"><button class="btn wide" data-edit="${bs}">수정</button></div>`;
+  }
+
+  // ---------- 항공편 정보 ----------
+  function flightMinutes(p) { // 현지 시각 → 기준 시각(분)
+    const [h, m] = p.time.split(':').map(Number);
+    return Date.parse(p.date + 'T00:00:00Z') / 60000 + h * 60 + m - p.tz * 60;
+  }
+  function openFlight(key) {
+    const [dn, bi] = key.split('-').map(Number);
+    const f = T.days.find((d) => d.n === dn)?.blocks[bi]?.flight;
+    if (!f) return;
+    const dur = flightMinutes(f.to) - flightMinutes(f.from);
+    const durTxt = dur > 0 ? `${Math.floor(dur / 60) ? Math.floor(dur / 60) + '시간 ' : ''}${dur % 60 ? (dur % 60) + '분' : ''} 소요`.trim() : '';
+    const dd = (iso) => { const d = new Date(iso + 'T00:00:00'); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, '0')}/${WEEK[d.getDay()]}`; };
+    const stop = (p) => `
+      <div class="fl-stop">
+        <div class="fl-time"><b>${esc(p.time)}</b><span>${dd(p.date)}</span></div>
+        <div class="fl-dot"></div>
+        <div class="fl-place"><span class="fl-city">${esc(p.city)}</span><b>${esc(p.name)}</b><span class="fl-en">${esc(p.en)}</span>${p.terminal ? `<span class="fl-term">${esc(p.terminal)}</span>` : ''}</div>
+      </div>`;
+    $('#fl-body').innerHTML = `
+      <article class="fl-card">
+        <header class="fl-head"><b>${esc(f.no || f.airline)}</b><span>${f.no ? esc(f.airline) : '편명은 항공권에서 확인해 주세요'}</span></header>
+        <div class="fl-route">
+          ${stop(f.from)}
+          ${durTxt ? `<div class="fl-dur"><span>${durTxt}</span></div>` : ''}
+          ${stop(f.to)}
+        </div>
+      </article>
+      <p class="fl-note">표시된 정보는 실제와 다를 수 있으니, 반드시 탑승권과 항공사의 공식 정보를 확인해 주세요.</p>`;
+    $('#flight').classList.add('open');
+  }
+  function closeFlight() { $('#flight').classList.remove('open'); }
+
+  function renderPlan() {
+    const day = T.days.find((d) => d.n === state.day);
+    const now = nowInfo();
+    const left = openChecks(day).length;
+    const chip = (d) => {
+      const dt = new Date(d.date + 'T00:00:00');
+      const w = WEEK[dt.getDay()];
+      return d.n === state.day ? `${d.n}일차·${dt.getMonth() + 1}.${dt.getDate()}(${w})` : `${d.n}일차(${w})`;
+    };
+    let html = `
+      <div class="daybar" role="tablist" aria-label="일자 선택">
+        ${T.days.map((d) => `<button class="daychip" role="tab" aria-selected="${d.n === state.day}" data-day="${d.n}">${chip(d)}</button>`).join('')}
+      </div>
+      <section class="day-head">
+        <button class="check-banner" data-checks="${day.n}" aria-haspopup="dialog">
+          <span class="cb-ic">${ic('checklist')}</span>
+          <b class="cb-title">이날 확인할 것</b>
+          <span class="cb-count">${bannerText(day)}</span>
+          ${ic('chev')}
+        </button>
+        <div class="day-title">
+          <h2 class="day-theme" title="${esc(day.theme)}">${esc(day.theme)}</h2>
+          ${day.badges.length ? `<div class="badges">${day.badges.map((b) => `<span class="badge">${esc(b)}</span>`).join('')}</div>` : ''}
+        </div>
+        ${mapHTML(day)}
+      </section>
+      <section class="timeline">
+        ${day.blocks.map((b, i) => blockHTML(b, i, day, now)).join('')}
+      </section>`;
+    dropMap();
+    $('#view').innerHTML = html;
+    initMap(day, now);
+    fitDayTitle();
+    nowSig = timeSig();
+  }
+
+  // 일차 제목은 한 줄: 넘치면 16px까지 줄이고, 그래도 넘치면 말줄임
+  function fitDayTitle() {
+    const h = $('.day-theme');
+    if (!h) return;
+    h.style.fontSize = '';
+    let size = 20;
+    while (h.scrollWidth > h.clientWidth && size > 16) { size -= 1; h.style.fontSize = size + 'px'; }
+  }
+
+  // 1분마다 '지금'·'다음'을 다시 계산해서 바뀌었을 때만 화면을 갱신
+  let nowSig = '';
+  function timeSig() {
+    const now = nowInfo();
+    if (!now) return 'none';
+    const day = T.days.find((d) => d.n === state.day);
+    const t = dayTimeline(day, now);
+    const past = day.blocks.map((b, i) => blockStatus(b, i, day, now)).join(',');
+    return `${now.day}|${t.nowIdx}|${t.nextIdx}|${past}|${tripStatus()}`;
+  }
+  setInterval(() => {
+    if (state.tab !== 'plan' || state.live || ed || $('#sheet').classList.contains('open') || document.hidden) return;
+    if (timeSig() === nowSig) return;
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }, 60 * 1000);
+
+  // ---------- 준비 탭 ----------
+  // 섹션별 수정 모드: 수정 → 입력폼, 완료 → 반영 후 목록
+  const pe = { before: null, trip: null, apps: null };
+  const prepIds = (when) => {
+    const ids = Object.keys(T.tasks).filter((id) => T.tasks[id].when === when);
+    return when === 'trip' ? ids.sort((a, b) => (T.tasks[a].day || 0) - (T.tasks[b].day || 0)) : ids;
+  };
+
+  function startPrepEdit(sec) {
+    if (sec === 'apps') pe.apps = T.apps.map((a) => ({ ...a }));
+    else pe[sec] = prepIds(sec).map((id) => ({ id, text: T.tasks[id].text, day: T.tasks[id].day || state.day }));
+  }
+
+  function commitPrepEdit(sec) {
+    const rows = pe[sec];
+    if (sec === 'apps') {
+      T.apps = rows.map((a) => ({ name: a.name.trim(), role: a.role.trim(), use: a.use.trim() })).filter((a) => a.name);
+      appsEdit = clone(T.apps);
+      persist();
+    } else {
+      const kept = new Set();
+      rows.forEach((r, i) => {
+        const text = r.text.trim();
+        if (!text) return;
+        const id = r.id || newId(i);
+        const prev = T.tasks[id];
+        const next = { ...(prev || { when: sec }), text };
+        if (sec === 'trip') next.day = +r.day;
+        if (!prev || prev.text !== next.text || prev.day !== next.day) { T.tasks[id] = next; taskEdits[id] = next; }
+        kept.add(id);
+      });
+      prepIds(sec).filter((id) => !kept.has(id)).forEach(removeTask);
+      persist();
+    }
+    pe[sec] = null;
+  }
+
+  function prepHead(sec, title) {
+    const on = !!pe[sec];
+    return `<div class="section-head"><h3>${title}</h3><button class="text-btn ${on ? 'done' : ''}" data-pe="${sec}">${on ? '완료' : '수정'}</button></div>`;
+  }
+
+  function prepTaskForm(sec) {
+    const days = T.days.map((d) => d.n);
+    return `
+      <div class="elist">
+        ${pe[sec].map((r, i) => `
+          <div class="erow">
+            ${sec === 'trip' ? `<select class="inp" id="pf-${sec}-${i}-day" data-pf="${sec}.${i}.day" aria-label="일차">${days.map((n) => `<option value="${n}" ${+r.day === n ? 'selected' : ''}>${n}일차</option>`).join('')}</select>` : ''}
+            <input class="inp" id="pf-${sec}-${i}" data-pf="${sec}.${i}.text" value="${esc(r.text)}" placeholder="할 일을 입력하세요" aria-label="할 일 ${i + 1}">
+            <button class="ed-del" data-pe-del="${sec}.${i}" aria-label="할 일 ${i + 1} 삭제">${ic('trash')}</button>
+          </div>`).join('')}
+      </div>
+      <button class="ed-add" data-pe-add="${sec}">${ic('plus')} 할 일 추가</button>`;
+  }
+
+  function prepAppForm() {
+    return `
+      <div class="elist">
+        ${pe.apps.map((a, i) => `
+          <div class="erow">
+            <div class="erow-stack">
+              <div class="erow">
+                <input class="inp" id="pf-apps-${i}-name" data-pf="apps.${i}.name" value="${esc(a.name)}" placeholder="앱 이름" aria-label="앱 이름">
+                <input class="inp" id="pf-apps-${i}-role" data-pf="apps.${i}.role" value="${esc(a.role)}" placeholder="용도" aria-label="용도" style="flex:0 0 96px">
+              </div>
+              <input class="inp" id="pf-apps-${i}-use" data-pf="apps.${i}.use" value="${esc(a.use)}" placeholder="이번 여행에서 쓰는 방법" aria-label="활용 방법">
+            </div>
+            <button class="ed-del" data-pe-del="apps.${i}" aria-label="${esc(a.name || '앱')} 삭제">${ic('trash')}</button>
+          </div>`).join('')}
+      </div>
+      <button class="ed-add" data-pe-add="apps">${ic('plus')} 앱 추가</button>`;
+  }
+
+  function renderPrep(focusId) {
+    const ids = Object.keys(T.tasks);
+    const doneCount = ids.filter((id) => state.done.has(id)).length;
+    const pct = ids.length ? Math.round((doneCount / ids.length) * 100) : 0;
+    $('#view').innerHTML = `
+      <div class="page">
+        <div><h2>여행 준비</h2><div class="sync" data-s="${remote.status}">${syncLabel()}</div></div>
+        <div class="progress">
+          <div class="progress-top"><span>할 일 <b>${doneCount}</b> / ${ids.length}</span><em>${pct}%</em></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+        </div>
+        <section class="section">
+          ${prepHead('before', '출발 전')}
+          ${pe.before ? prepTaskForm('before') : `<div class="panel">${prepIds('before').map((id) => taskHTML(id)).join('') || '<p class="empty">할 일이 없어요</p>'}</div>`}
+        </section>
+        <section class="section">
+          ${prepHead('trip', '여행 중 할 일')}
+          ${pe.trip ? prepTaskForm('trip') : `<div class="panel">${prepIds('trip').map((id) => taskHTML(id, true)).join('') || '<p class="empty">할 일이 없어요</p>'}</div>`}
+        </section>
+        <section class="section">
+          ${prepHead('apps', '필수 앱')}
+          ${pe.apps ? prepAppForm() : `<div class="panel">${T.apps.map((a) => `
+            <div class="app-row"><span class="app-ic">${esc(a.name.slice(0, 1))}</span>
+              <div><b>${esc(a.name)}${a.role ? `<em>${esc(a.role)}</em>` : ''}</b><p>${esc(a.use)}</p></div></div>`).join('') || '<p class="empty">앱이 없어요</p>'}</div>`}
+        </section>
+      </div>`;
+    if (focusId) document.getElementById(focusId)?.focus();
+  }
+
+  $('#view').addEventListener('input', (e) => {
+    const p = e.target.dataset.pf;
+    if (!p) return;
+    const [sec, i, k] = p.split('.');
+    if (pe[sec]?.[+i]) pe[sec][+i][k] = e.target.value;
+  });
+
+  // ---------- 이날 확인할 것 (바텀시트) ----------
+  let cs = null; // { n, editing, draft }
+
+  function openChecksSheet(n) {
+    cs = { n, editing: false, draft: null };
+    drawChecksSheet();
+    $('#sheet').classList.add('open'); $('#scrim').classList.add('open');
+  }
+
+  function drawChecksSheet(focusIdx) {
+    const day = T.days.find((d) => d.n === cs.n);
+    const left = openChecks(day).length;
+    const body = cs.editing ? `
+      <div class="elist">
+        ${cs.draft.map((c, i) => `
+          <div class="erow">
+            <input class="inp" id="ck-${i}" data-ck="${i}" value="${esc(c.text)}" placeholder="확인할 내용을 입력하세요" aria-label="확인할 것 ${i + 1}">
+            <button class="ed-del" data-ck-del="${i}" aria-label="확인할 것 ${i + 1} 삭제">${ic('trash')}</button>
+          </div>`).join('')}
+      </div>
+      <button class="ed-add" data-ck-add>${ic('plus')} 항목 추가</button>`
+      : day.checks.length ? `
+      <div class="clist">
+        ${day.checks.map((c) => c.task ? `
+          <button class="citem" role="checkbox" aria-checked="${state.done.has(c.task)}" data-ck-task="${c.task}">
+            <span class="box">${state.done.has(c.task) ? ic('check') : ''}</span><p>${esc(c.text)}</p>
+          </button>` : `
+          <div class="citem"><span class="dot"></span><p>${esc(c.text)}</p></div>`).join('')}
+      </div>` : '<p class="empty">확인할 항목이 없어요. 수정을 눌러 추가해 보세요.</p>';
+    $('#sheet').innerHTML = `
+      <div class="grip"></div>
+      <div class="sh-head">
+        <div><h4 id="sheet-title">${cs.n}일차 확인할 것</h4>
+          <span class="sh-sub">${cs.editing ? '고칠 내용을 입력하고 완료를 눌러 주세요' : left ? `${left}개 남았어요` : day.checks.length ? '모두 확인했어요' : ''}</span></div>
+        <button class="text-btn ${cs.editing ? 'done' : ''}" data-ck-toggle>${cs.editing ? '완료' : '수정'}</button>
+      </div>
+      ${body}`;
+    if (focusIdx != null) document.getElementById(`ck-${focusIdx}`)?.focus();
+  }
+
+  function commitChecks() {
+    const day = T.days.find((d) => d.n === cs.n);
+    const before = day.checks.map((c) => c.task).filter(Boolean);
+    const list = [];
+    cs.draft.forEach((c, i) => {
+      const text = c.text.trim();
+      if (!text) return;
+      const item = { ...c, text };
+      delete item.isNew;
+      if (c.isNew) { // 새 항목은 체크할 수 있는 할 일로 만들고 준비 탭에도 추가
+        const id = newId(i);
+        T.tasks[id] = { text, when: 'trip', day: cs.n };
+        taskEdits[id] = T.tasks[id];
+        item.task = id; item.level = 'warn';
+      } else if (c.task?.startsWith('u') && T.tasks[c.task]) {
+        T.tasks[c.task] = { ...T.tasks[c.task], text };
+        taskEdits[c.task] = T.tasks[c.task];
+      }
+      list.push(item);
+    });
+    // 이 목록에서 지운 항목 중 여기서 만든 할 일은 함께 삭제
+    before.filter((id) => id.startsWith('u') && !list.some((c) => c.task === id)).forEach(removeTask);
+    day.checks = list;
+    checkEdits[cs.n] = list;
+    persist();
+    cs.editing = false; cs.draft = null;
+  }
+
+  function refreshBehind() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+  $('#sheet').addEventListener('input', (e) => {
+    const i = e.target.dataset.ck;
+    if (i != null && cs?.draft) cs.draft[+i].text = e.target.value;
+  });
+  $('#sheet').addEventListener('click', (e) => {
+    if (!cs) return;
+    const el = e.target.closest('[data-ck-toggle],[data-ck-add],[data-ck-del],[data-ck-task]');
+    if (!el) return;
+    const d = el.dataset;
+    if ('ckToggle' in d) {
+      if (cs.editing) { commitChecks(); drawChecksSheet(); refreshBehind(); toast('확인할 것을 수정했어요'); }
+      else { cs.editing = true; cs.draft = clone(T.days.find((x) => x.n === cs.n).checks); drawChecksSheet(cs.draft.length ? null : undefined); }
+    }
+    else if ('ckAdd' in d) { cs.draft.push({ text: '', isNew: true }); drawChecksSheet(cs.draft.length - 1); }
+    else if (d.ckDel != null) { cs.draft.splice(+d.ckDel, 1); drawChecksSheet(); }
+    else if (d.ckTask) {
+      state.done.has(d.ckTask) ? state.done.delete(d.ckTask) : state.done.add(d.ckTask);
+      persist();
+      drawChecksSheet(); refreshBehind();
+    }
+  });
+
+  // ---------- 현지어 주소 탭 ----------
+  function renderAddr() {
+    const q = state.q.trim().toLowerCase();
+    const groups = T.days.map((d) => {
+      const seen = new Set();
+      const list = [];
+      d.blocks.forEach((b) => {
+        (b.places || []).forEach((p) => { if (!seen.has(p.local)) { seen.add(p.local); list.push(p); } });
+        (b.alternatives || []).forEach((a) => { if (!seen.has(a.local)) { seen.add(a.local); list.push({ ko: a.ko + ' (대안)', local: a.local }); } });
+      });
+      return { d, list: list.filter((p) => !q || (p.ko + p.local + (p.addr || '')).toLowerCase().includes(q)) };
+    });
+    $('#view').innerHTML = `
+      <div class="page addr-page">
+        <h2>현지어 주소 모음</h2>
+        <label class="search">${ic('map')}<input id="q" type="search" placeholder="장소 이름으로 찾기" value="${esc(state.q)}" aria-label="장소 검색"></label>
+        ${groups.filter((g) => g.list.length).map((g) => `
+          <section class="section">
+            <div class="section-head"><h3>${g.d.n}일차 · ${fmtDate(g.d.date)}</h3><span>${g.list.length}곳</span></div>
+            <div class="places">${g.list.map((p) => placeHTML(p)).join('')}</div>
+          </section>`).join('') || '<p class="proto-note">검색 결과가 없어요</p>'}
+      </div>`;
+    const input = $('#q');
+    input.oninput = (e) => { state.q = e.target.value; const pos = e.target.selectionStart; renderAddr(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+  }
+
+  // ---------- 바텀시트 ----------
+  function openSheet(html) {
+    $('#sheet').innerHTML = '<div class="grip"></div>' + html;
+    $('#sheet').classList.add('open'); $('#scrim').classList.add('open');
+  }
+  function closeSheet() {
+    if (cs?.editing) { commitChecks(); refreshBehind(); } // 수정 중에 닫으면 입력한 내용을 저장
+    cs = null; bs = null;
+    $('#sheet').classList.remove('open'); $('#scrim').classList.remove('open');
+  }
+
+  function openDriver(p) {
+    $('#driver-local').textContent = p.local;
+    $('#driver-addr').textContent = p.addr || '';
+    $('#driver-ko').textContent = p.ko;
+    $('#driver').classList.add('open');
+  }
+
+  // ---------- 공통 ----------
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {} ta.remove();
+    }
+    toast(`복사했어요 · ${text}`);
+  }
+
+  // ---------- 확인 시트 ----------
+  function confirmSheet({ title, desc, ok, cancel = '취소', onOk }) {
+    openSheet(`
+      <h4 id="sheet-title">${esc(title)}</h4>
+      ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
+      <div class="sheet-btns">
+        <button class="btn" id="sh-cancel">${esc(cancel)}</button>
+        <button class="btn primary" id="sh-ok">${esc(ok)}</button>
+      </div>`);
+    $('#sh-cancel').onclick = closeSheet;
+    $('#sh-ok').onclick = () => { closeSheet(); onOk(); };
+  }
+
+  // ---------- 일정 수정 (풀 레이어) ----------
+  let ed = null; // { key, dn, bi, draft, tasks, dirty }
+
+  function openEditor(key) {
+    const [dn, bi] = key.split('-').map(Number);
+    const b = T.days.find((d) => d.n === dn).blocks[bi];
+    const draft = clone(b);
+    draft.tags ||= []; draft.places ||= []; draft.notes ||= []; draft.alternatives ||= [];
+    draft.transitNext = b.transitNext ? clone(b.transitNext) : { mode: 'none', text: '' };
+    ed = {
+      key, dn, bi, draft, dirty: false,
+      tasks: (b.tasks || []).map((id) => ({ id, text: T.tasks[id]?.text || '', hint: T.tasks[id]?.hint || '' })),
+    };
+    $('.ed-close').innerHTML = ic('close');
+    $('#ed-title').textContent = `${dn}일차 일정 수정`;
+    renderEditor();
+    $('#editor').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    $('#ed-body').scrollTop = 0;
+  }
+
+  function shutEditor() {
+    $('#editor').classList.remove('open');
+    document.body.style.overflow = '';
+    ed = null;
+    if (renderPending) scheduleRender(); // 수정 중에 들어온 다른 사람의 변경 반영
+  }
+
+  const fld = (label, path, value, o = {}) => `
+    <label class="fld"><span>${label}${o.optional ? '<em>선택</em>' : ''}</span>
+      <input class="inp ${o.local ? 'local' : ''}" data-ed="${path}" value="${esc(value)}" placeholder="${esc(o.ph || '')}" ${o.disabled ? 'disabled' : ''} ${o.local ? 'lang="zh-CN"' : ''}>
+    </label>`;
+  const delBtn = (path, label) => `<button class="ed-del" data-ed-del="${path}" aria-label="${label} 삭제">${ic('trash')}</button>`;
+  const addBtn = (kind, label) => `<button class="ed-add" data-ed-add="${kind}">${ic('plus')} ${label}</button>`;
+
+  function renderEditor(focusPath) {
+    const body = $('#ed-body');
+    const y = body.scrollTop;
+    const d = ed.draft, tn = d.transitNext;
+    body.innerHTML = `
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>기본 정보</h3></div>
+        <div class="ed-card">
+          ${fld('일정 제목', 'title', d.title, { ph: '예: 늦은 점심 · 경운화 베이징덕' })}
+          ${fld('한 줄 설명', 'sub', d.sub || '', { optional: true, ph: '예: 미슐랭 · 상하이 요리' })}
+        </div>
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>태그</h3><span>여러 개 고를 수 있어요</span></div>
+        <div class="ed-tags">
+          ${Object.entries(TAGS).map(([k, v]) => `<button class="ed-tag" data-ed-tag="${k}" aria-pressed="${d.tags.includes(k)}">${v}</button>`).join('')}
+        </div>
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>장소</h3><span>현지어는 택시·지도 검색에 쓰여요</span></div>
+        ${d.places.map((p, i) => `
+          <div class="ed-card">
+            <div class="ed-group-head">장소 ${i + 1}${delBtn(`places.${i}`, `장소 ${i + 1}`)}</div>
+            ${fld('장소 이름', `places.${i}.ko`, p.ko, { ph: '예: 경운화' })}
+            ${fld('현지어 검색어', `places.${i}.local`, p.local, { local: true, ph: '예: 京云华·中国餐厅(新世界店)' })}
+            ${fld('현지어 주소', `places.${i}.addr`, p.addr || '', { local: true, optional: true, ph: '예: 西藏南路381号' })}
+          </div>`).join('')}
+        ${addBtn('places', '장소 추가')}
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>메모</h3><span>${d.notes.length}개</span></div>
+        ${d.notes.length ? `<div class="ed-card">
+          ${d.notes.map((n, i) => `
+            <div class="ed-row">
+              <input class="inp" data-ed="notes.${i}" value="${esc(n)}" placeholder="예: 인민광장역 19번 출구 근처" aria-label="메모 ${i + 1}">
+              ${delBtn(`notes.${i}`, `메모 ${i + 1}`)}
+            </div>`).join('')}
+        </div>` : ''}
+        ${addBtn('notes', '메모 추가')}
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>대안</h3><span>상황에 따라 바꿔 갈 곳</span></div>
+        ${d.alternatives.map((a, i) => `
+          <div class="ed-card">
+            <div class="ed-group-head">대안 ${i + 1}${delBtn(`alternatives.${i}`, `대안 ${i + 1}`)}</div>
+            ${fld('이럴 때', `alternatives.${i}.when`, a.when, { ph: '예: 대기가 너무 길면' })}
+            ${fld('장소 이름', `alternatives.${i}.ko`, a.ko, { ph: '예: 하이디라오 외탄점' })}
+            ${fld('현지어 검색어', `alternatives.${i}.local`, a.local, { local: true, ph: '예: 海底捞(外滩店)' })}
+            ${fld('메모', `alternatives.${i}.note`, a.note || '', { optional: true, ph: '예: 난징동루 123호' })}
+          </div>`).join('')}
+        ${addBtn('alternatives', '대안 추가')}
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>할 일</h3><span>준비 탭과 연결돼요</span></div>
+        ${ed.tasks.length ? `<div class="ed-card">
+          ${ed.tasks.map((t, i) => `
+            <div class="ed-row">
+              <input class="inp" data-ed="tasks.${i}.text" value="${esc(t.text)}" placeholder="예: 다종디엔핑 예약" aria-label="할 일 ${i + 1}">
+              ${delBtn(`tasks.${i}`, `할 일 ${i + 1}`)}
+            </div>`).join('')}
+        </div>` : ''}
+        ${addBtn('tasks', '할 일 추가')}
+      </section>
+
+      <section class="ed-sec">
+        <div class="ed-sec-head"><h3>다음 장소까지 이동</h3></div>
+        <div class="ed-card">
+          <div class="seg three" role="radiogroup" aria-label="이동 수단">
+            ${[['taxi', '택시'], ['walk', '도보'], ['none', '없음']].map(([m, l]) => `<button role="radio" data-ed-mode="${m}" aria-selected="${tn.mode === m}" aria-checked="${tn.mode === m}">${l}</button>`).join('')}
+          </div>
+          ${fld('이동 안내', 'transitNext.text', tn.text, { ph: '예: 디디 택시 약 10분', disabled: tn.mode === 'none' })}
+        </div>
+      </section>
+
+      ${edits[ed.key] ? '<button class="ed-reset" data-ed-act="reset">원래 일정으로 되돌리기</button>' : ''}`;
+    body.scrollTop = y;
+    if (focusPath) body.querySelector(`[data-ed="${focusPath}"]`)?.focus();
+  }
+
+  function setPath(path, value) {
+    const parts = path.split('.');
+    let o = parts[0] === 'tasks' ? ed : ed.draft;
+    for (let i = 0; i < parts.length - 1; i++) o = o[isNaN(parts[i]) ? parts[i] : +parts[i]];
+    o[parts.at(-1)] = value;
+    ed.dirty = true;
+  }
+
+  function saveEditor() {
+    const d = ed.draft;
+    d.title = d.title.trim();
+    if (!d.title) { toast('일정 제목을 입력해 주세요'); $('[data-ed="title"]')?.focus(); return; }
+    d.sub = (d.sub || '').trim(); if (!d.sub) delete d.sub;
+    d.places = d.places.map((p) => ({ ...p, ko: p.ko.trim(), local: p.local.trim(), addr: (p.addr || '').trim() }))
+      .filter((p) => p.ko || p.local).map((p) => { if (!p.addr) delete p.addr; if (!p.ko) p.ko = p.local; return p; });
+    d.notes = d.notes.map((n) => n.trim()).filter(Boolean);
+    d.alternatives = d.alternatives.map((a) => ({ when: a.when.trim() || '대안', ko: a.ko.trim(), local: a.local.trim(), note: (a.note || '').trim() }))
+      .filter((a) => a.ko || a.local).map((a) => { if (!a.note) delete a.note; if (!a.ko) a.ko = a.local; return a; });
+    if (d.transitNext.mode === 'none' || !d.transitNext.text.trim()) delete d.transitNext;
+    else d.transitNext.text = d.transitNext.text.trim();
+    ['places', 'notes', 'alternatives', 'tags'].forEach((k) => { if (!d[k].length) delete d[k]; });
+
+    // 할 일: 기존 항목은 문구만 고치고, 새 항목은 id를 만들어 준비 탭에 추가
+    const before = T.days.find((x) => x.n === ed.dn).blocks[ed.bi].tasks || [];
+    const ids = [];
+    ed.tasks.forEach((t, i) => {
+      const text = t.text.trim();
+      if (!text) return;
+      const id = t.id || `u${Date.now().toString(36)}${i}`;
+      const prev = T.tasks[id];
+      if (!prev || prev.text !== text) {
+        T.tasks[id] = { ...(prev || { when: 'trip', day: ed.dn }), text };
+        taskEdits[id] = T.tasks[id];
+      }
+      ids.push(id);
+    });
+    before.filter((id) => !ids.includes(id) && id.startsWith('u')).forEach((id) => { delete T.tasks[id]; delete taskEdits[id]; state.done.delete(id); });
+    if (ids.length) d.tasks = ids; else delete d.tasks;
+
+    T.days.find((x) => x.n === ed.dn).blocks[ed.bi] = d;
+    edits[ed.key] = d;
+    persist();
+    shutEditor();
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+    toast('일정을 저장했어요');
+  }
+
+  function resetEditor() {
+    const { key, dn, bi } = ed;
+    confirmSheet({
+      title: '원래 일정으로 되돌릴까요?',
+      desc: '이 일정에서 수정한 내용이 모두 지워져요.',
+      ok: '되돌리기',
+      onOk: () => {
+        const orig = clone(ORIG.days.find((x) => x.n === dn).blocks[bi]);
+        (edits[key].tasks || []).filter((id) => id.startsWith('u')).forEach((id) => { delete T.tasks[id]; delete taskEdits[id]; });
+        (orig.tasks || []).forEach((id) => { T.tasks[id] = clone(ORIG.tasks[id]); delete taskEdits[id]; });
+        T.days.find((x) => x.n === dn).blocks[bi] = orig;
+        delete edits[key];
+        persist();
+        shutEditor();
+        const y = window.scrollY; render(); window.scrollTo(0, y);
+        toast('원래 일정으로 되돌렸어요');
+      },
+    });
+  }
+
+  function closeEditor() {
+    if (!ed?.dirty) return shutEditor();
+    confirmSheet({ title: '저장하지 않고 나갈까요?', desc: '수정한 내용이 사라져요.', ok: '나가기', cancel: '계속 수정', onOk: shutEditor });
+  }
+
+  $('#editor').addEventListener('input', (e) => {
+    const p = e.target.dataset.ed;
+    if (p) setPath(p, e.target.value);
+  });
+  $('#editor').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-ed-act],[data-ed-add],[data-ed-del],[data-ed-tag],[data-ed-mode]');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.edAct === 'close') closeEditor();
+    else if (d.edAct === 'save') saveEditor();
+    else if (d.edAct === 'reset') resetEditor();
+    else if (d.edAdd) {
+      const k = d.edAdd;
+      const blank = { places: { ko: '', local: '', addr: '' }, notes: '', alternatives: { when: '', ko: '', local: '', note: '' }, tasks: { id: null, text: '' } }[k];
+      const list = k === 'tasks' ? ed.tasks : ed.draft[k];
+      list.push(blank); ed.dirty = true;
+      const i = list.length - 1;
+      renderEditor({ places: `places.${i}.ko`, notes: `notes.${i}`, alternatives: `alternatives.${i}.when`, tasks: `tasks.${i}.text` }[k]);
+    }
+    else if (d.edDel) {
+      const [k, i] = d.edDel.split('.');
+      (k === 'tasks' ? ed.tasks : ed.draft[k]).splice(+i, 1); ed.dirty = true;
+      renderEditor();
+    }
+    else if (d.edTag) {
+      const t = ed.draft.tags, k = d.edTag;
+      t.includes(k) ? t.splice(t.indexOf(k), 1) : t.push(k); ed.dirty = true;
+      el.setAttribute('aria-pressed', t.includes(k));
+    }
+    else if (d.edMode) {
+      ed.draft.transitNext.mode = d.edMode; ed.dirty = true;
+      renderEditor(d.edMode === 'none' ? null : 'transitNext.text');
+    }
+  });
+
+  function bannerText(day) {
+    const left = openChecks(day).length;
+    return left ? `<em>${left}개</em>` : day.checks.length ? '완료' : '추가하기';
+  }
+  function syncTaskUI(id) {
+    const on = state.done.has(id);
+    document.querySelectorAll(`[data-task="${id}"]`).forEach((b) => {
+      b.setAttribute('aria-checked', on);
+      const box = b.querySelector('.box'); if (box) box.innerHTML = on ? ic('check') : '';
+    });
+    const t = $('.cb-count');
+    if (t) t.innerHTML = bannerText(T.days.find((x) => x.n === state.day));
+  }
+
+  // 지도 팝업의 '일정 보기' (지도는 클릭 전파를 막아서 캡처 단계에서 처리)
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest('[data-goto]');
+    if (!g) return;
+    e.preventDefault();
+    openBlockSheet(g.dataset.goto);
+    mapInst?.closePopup();
+    document.querySelector(`.card[data-key="${g.dataset.goto}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, true);
+
+  function render() {
+    renderHero();
+    document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === state.tab));
+    $('#hero').hidden = state.tab !== 'plan';
+    if (state.tab !== 'plan') dropMap();
+    if (state.tab === 'plan') renderPlan();
+    else if (state.tab === 'prep') renderPrep();
+    else renderAddr();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#editor, #flight')) return;
+    const el = e.target.closest('[data-tab],[data-block],[data-flight],[data-day],[data-goday],[data-copy],[data-show],[data-task],[data-edit],[data-checks],[data-pe],[data-pe-add],[data-pe-del]');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.block) openBlockSheet(d.block);
+    else if (d.flight) openFlight(d.flight);
+    else if (d.edit) { if (bs) closeSheet(); openEditor(d.edit); }
+    else if (d.checks) openChecksSheet(+d.checks);
+    else if (d.pe) {
+      const sec = d.pe;
+      if (pe[sec]) { commitPrepEdit(sec); toast('저장했어요'); } else startPrepEdit(sec);
+      const y = window.scrollY; renderPrep(); window.scrollTo(0, y);
+    }
+    else if (d.peAdd) {
+      const sec = d.peAdd;
+      pe[sec].push(sec === 'apps' ? { name: '', role: '', use: '' } : { id: null, text: '', day: state.day });
+      const i = pe[sec].length - 1;
+      const y = window.scrollY; renderPrep(sec === 'apps' ? `pf-apps-${i}-name` : `pf-${sec}-${i}`); window.scrollTo(0, y);
+    }
+    else if (d.peDel) {
+      const [sec, i] = d.peDel.split('.');
+      pe[sec].splice(+i, 1);
+      const y = window.scrollY; renderPrep(); window.scrollTo(0, y);
+    }
+    else if (d.tab) { state.tab = d.tab; render(); window.scrollTo(0, 0); }
+    else if (d.day) { state.day = +d.day; renderPlan(); }
+    else if (d.goday) { if (bs) closeSheet(); state.day = +d.goday; renderPlan(); $('.daybar').scrollIntoView({ behavior: 'smooth' }); }
+    else if (d.copy) copy(d.copy);
+    else if (d.show) openDriver(JSON.parse(d.show));
+    else if (d.task) {
+      state.done.has(d.task) ? state.done.delete(d.task) : state.done.add(d.task);
+      persist();
+      if (state.tab === 'plan') syncTaskUI(d.task); // 지도·펼침 상태를 유지한 채 체크만 갱신
+      else { const y = window.scrollY; render(); window.scrollTo(0, y); }
+    }
+    else if (d.more) { state.open.has(d.more) ? state.open.delete(d.more) : state.open.add(d.more); const y = window.scrollY; renderPlan(); window.scrollTo(0, y); }
+  });
+  $('#scrim').onclick = closeSheet;
+  $('#driver-close').onclick = () => $('#driver').classList.remove('open');
+  $('#fl-close').innerHTML = ic('back');
+  $('#fl-close').onclick = closeFlight;
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($('#flight').classList.contains('open')) return closeFlight();
+    if ($('#sheet').classList.contains('open')) return closeSheet();
+    if ($('#driver').classList.contains('open')) return $('#driver').classList.remove('open');
+    if (ed) closeEditor();
+  });
+
+  render();
+  connectRemote();
+})();
+</script>
+</body>
+</html>
