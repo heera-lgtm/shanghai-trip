@@ -65,6 +65,8 @@
     --accent-line: #FFD3D3;
     --ok-blue: #1A6DE0;
     --surface-2: #F5F6F8;
+    --surface-3: #EFF0F3;
+    --line-2: #E1E3E7;
     --line: #ECEDF0;
     --ink: #111214;
     --ink-2: #4E5560;
@@ -126,9 +128,9 @@
   .badges { flex: none; display: flex; gap: 6px; }
   .badge { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
   /* 이날 확인할 것 배너 → 바텀시트 */
-  .check-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px 14px 12px; background: var(--surface); border: 1px solid var(--accent-line); border-radius: 14px; }
-  .cb-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); flex: none; }
-  .cb-ic .icon { width: 20px; height: 20px; }
+  .check-banner { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px 10px 10px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--accent-line); border-radius: 14px; }
+  .cb-ic { width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); flex: none; }
+  .cb-ic .icon { width: 16px; height: 16px; }
   .cb-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
   .cb-count { flex: none; font-size: 14px; font-weight: 600; color: var(--ink-3); }
   .cb-count em { font-style: normal; font-weight: 800; color: var(--accent); }
@@ -399,13 +401,98 @@
   .app-row b em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); margin-left: 6px; }
   .app-row p { margin: 0; font-size: 13px; color: var(--ink-2); }
 
+  /* 경비 (가계부) */
+  .page.money { gap: 16px; }
+  .msum { background: var(--surface); border: 1px solid var(--accent-line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .msum-main { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .fx { display: flex; flex-direction: column; padding: 4px 2px 0; }
+  .fx-row { display: flex; align-items: center; gap: 14px; }
+  .fx-row b { flex: none; width: 44px; font-size: 16px; font-weight: 800; }
+  .fx-row span { flex: none; font-size: 15px; color: var(--ink-2); }
+  .fx-inp { flex: 1; min-width: 0; font: inherit; font-size: 20px; font-weight: 600; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line-2); border-radius: 0; padding: 8px 0; outline: none; font-variant-numeric: tabular-nums; }
+  .fx-inp:focus, .fx-inp:focus-visible { border-bottom-color: var(--ink); outline: none; border-radius: 0; }
+  .fx-arrow { width: 44px; display: flex; justify-content: center; padding: 6px 0; color: var(--ink); }
+  .fx-arrow .icon { width: 20px; height: 20px; stroke-width: 2; }
+  .fx-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 12px; color: var(--ink-3); }
+  .fx-meta .text-btn { height: auto; font-size: 12px; }
+  .msum-main span { font-size: 16px; font-weight: 700; color: var(--ink-2); }
+  .msum-main b { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .msum-main b.over { color: var(--accent); }
+  .msum-rows { display: flex; flex-direction: column; gap: 4px; }
+  .msum-rows > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; font-size: 15px; color: var(--ink-2); }
+  .msum-rows span { display: flex; align-items: center; gap: 6px; }
+  .msum-rows b { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .msum-rows b.plus { color: var(--ok-blue); }
+  .msum .text-btn { height: auto; font-size: 12px; }
+  .msum .inp.amt { flex: 0 1 160px; padding: 8px 12px; font-size: 16px; }
+  .lgs { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 0 16px; }
+  .lg + .lg { border-top: 1px solid var(--line); }
+  .lg-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 16px 0; font-size: 14px; color: var(--ink-2); text-align: left; }
+  .lg.open .lg-head { padding-bottom: 6px; }
+  .lg-title { flex: 1; font-weight: 600; }
+  .lg-sum { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .lg-chev { width: 16px; height: 16px; color: var(--ink-3); transform: rotate(90deg); transition: transform .2s; }
+  .lg.open .lg-chev { transform: rotate(-90deg); }
+  .lg-body { display: flex; flex-direction: column; }
+  .lg-body .elist { padding-top: 6px; }
+  .lg-foot { display: flex; justify-content: flex-end; padding: 2px 0 10px; }
+  .lg-add { margin: 8px 0 4px; }
+
+  /* 경비 빠른 입력 */
+  .quick { position: fixed; inset: 0; z-index: 66; background: var(--surface); display: flex; flex-direction: column; max-width: 440px; margin: 0 auto; transform: translateY(16px); opacity: 0; transition: transform .2s, opacity .2s; }
+  .quick.open { transform: none; opacity: 1; }
+  .qa-top { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0 20px; }
+  .qa-top h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .qa-x { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); }
+  .qa-x .icon { width: 24px; height: 24px; }
+  .qa-body { flex: 1; overflow-y: auto; padding: 8px 20px 12px; display: flex; flex-direction: column; }
+  .qa-amt-row { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--accent); padding: 6px 0 8px; }
+  .qa-amt { flex: 1; min-width: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-x: auto; white-space: nowrap; }
+  .qa-amt small { font-size: 26px; margin-left: 2px; }
+  .qa-amt .ph { color: var(--ink); }
+  .qa-clear { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #C9CDD3; color: #FFFFFF; display: grid; place-items: center; }
+  .qa-clear .icon { width: 14px; height: 14px; stroke-width: 2.4; }
+  .qa-conv { margin: 6px 0 4px; min-height: 18px; font-size: 13px; color: var(--ink-3); }
+  .qa-field { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .qa-field > span { flex: none; width: 52px; font-size: 15px; color: var(--ink-3); }
+  .qa-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .qa-chip { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); font-size: 14px; font-weight: 600; color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px; }
+  .qa-chip .icon { width: 15px; height: 15px; }
+  .qa-chip[aria-pressed="true"] { border: 1.5px solid var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .qa-inp { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; outline: none; background: transparent; padding: 8px 0; color: var(--ink); }
+  .qa-inp::placeholder { color: var(--ink-3); }
+  .qa-ok { flex: none; height: 56px; background: var(--accent); color: #FFFFFF; font-size: 17px; font-weight: 700; }
+  .qa-pad { flex: none; display: grid; grid-template-columns: 3fr 1fr; height: calc(232px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--surface); }
+  .qa-nums { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+  .qa-k { font-size: 24px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .qa-k:active { background: var(--surface-2); }
+  .qa-ops { display: grid; grid-template-rows: repeat(5, 1fr); background: var(--surface-2); }
+  .qa-k.op { font-size: 24px; color: var(--ink-2); }
+  .qa-k.op .icon { width: 26px; height: 26px; margin: 0 auto; }
+  .qa-k.op:active { background: var(--line); }
+  .led-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .led-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; color: var(--ink-2); flex: none; }
+  .led-ic .icon { width: 18px; height: 18px; }
+  .led-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .led-main b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .led-main span, .led-amt span { font-size: 13px; color: var(--ink-3); }
+  .led-amt { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .led-amt b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .led-amt em { font-style: normal; color: var(--ok-blue); font-weight: 600; }
+  .led-edit { align-items: flex-start; padding: 12px; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); }
+  .led-edit .ed-del { margin-top: 6px; }
+  .inp.amt { flex: 0 0 118px; text-align: right; font-variant-numeric: tabular-nums; }
+  .led-edit .erow select.inp { flex: 1 1 0; width: auto; min-width: 0; padding: 12px 4px 12px 12px; font-size: 15px; }
+  .est-chk { flex: none; display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-2); white-space: nowrap; padding: 0 2px; }
+  .est-chk input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+
   /* 현지어 주소 탭 */
   .addr-page .place { background: var(--surface); box-shadow: var(--shadow); padding: 10px 8px 10px 14px; }
   .search { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 0 12px; border: 1px solid var(--line); }
   .search input { flex: 1; border: 0; background: none; font: inherit; color: var(--ink); padding: 12px 0; outline: none; min-width: 0; }
 
   /* 하단 탭 */
-  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: 20; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; z-index: 20; background: color-mix(in srgb, var(--surface) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: 11px; font-weight: 600; color: var(--ink-3); }
   .tab .icon { width: 22px; height: 22px; }
   .tab[aria-selected="true"] { color: var(--ink); }
@@ -457,6 +544,7 @@
   <main id="view"></main>
   <nav class="tabbar" role="tablist" aria-label="메인 메뉴">
     <button class="tab" role="tab" data-tab="plan" aria-selected="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>일정</button>
+    <button class="tab" role="tab" data-tab="money" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8V7a2 2 0 0 1 2-2h12v3"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M16 14h2"/></svg>경비</button>
     <button class="tab" role="tab" data-tab="prep" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>준비</button>
     <button class="tab" role="tab" data-tab="addr" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>현지어 주소</button>
   </nav>
@@ -567,12 +655,12 @@
   //  - 공유 저장소(db)를 쓸 수 있으면: 모두가 같은 변경분을 실시간으로 봄
   //  - 쓸 수 없으면(로그아웃 등): 이 브라우저에만 저장
   const clone = (o) => JSON.parse(JSON.stringify(o));
-  const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps });
+  const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps, budget: T.budget || { total: 0, people: [], items: [] } });
   const LOCAL_FILE = ['localhost', '127.0.0.1'].includes(location.hostname);
   // GitHub 등에 새 data.js가 올라오면, 이 기기에만 남아 있던 예전 수정분은 비우고 새 파일 기준으로 보여줌
   //  (체크 표시는 새 파일의 체크 + 이 기기의 체크를 합침)
   if (!LOCAL_FILE && T.savedAt && store.get('base', null) !== T.savedAt) {
-    ['edits', 'taskEdits', 'checkEdits', 'apps'].forEach((k) => { try { localStorage.removeItem('dbd:' + k); } catch {} });
+    ['edits', 'taskEdits', 'checkEdits', 'apps', 'budget'].forEach((k) => { try { localStorage.removeItem('dbd:' + k); } catch {} });
     state.done = new Set([...(T.done || []), ...store.get('done', [])]);
     store.set('done', [...state.done]);
     store.set('base', T.savedAt);
@@ -581,6 +669,7 @@
   const taskEdits = store.get('taskEdits', {}); // 할 일 id → 수정된 할 일 (null = 삭제)
   const checkEdits = store.get('checkEdits', {}); // 일차 → 수정한 '이날 확인할 것' 목록
   let appsEdit = store.get('apps', null);          // 수정한 필수 앱 목록
+  let budgetEdit = store.get('budget', null);      // 수정한 경비
   const newId = (i = 0) => `u${Date.now().toString(36)}${i}`;
   function removeTask(id) {
     delete T.tasks[id];
@@ -599,6 +688,7 @@
     T.tasks = clone(ORIG.tasks);
     Object.entries(taskEdits).forEach(([id, t]) => { if (t === null) delete T.tasks[id]; else if (t) T.tasks[id] = t; });
     T.apps = Array.isArray(appsEdit) ? clone(appsEdit) : clone(ORIG.apps);
+    T.budget = budgetEdit ? clone(budgetEdit) : clone(ORIG.budget);
   }
   rebuild();
 
@@ -627,7 +717,7 @@
   // 바뀐 내용을 저장: 이 브라우저 + 공유 저장소(바뀐 문서만)
   function persist() {
     store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits);
-    store.set('apps', appsEdit); store.set('done', [...state.done]);
+    store.set('apps', appsEdit); store.set('budget', budgetEdit); store.set('done', [...state.done]);
     saveDataFile();
     if (!remote.db) return;
     if (remote.readOnly) return warnReadOnly();
@@ -657,7 +747,8 @@
         const r = await fetch('data.js', { method: 'PUT', body: text });
         if (!r.ok) throw new Error(r.status);
         // 파일에 반영됐으니 원본을 지금 내용으로 바꾸고 변경분은 비움
-        ORIG.days = clone(T.days); ORIG.tasks = clone(T.tasks); ORIG.apps = clone(T.apps);
+        ORIG.days = clone(T.days); ORIG.tasks = clone(T.tasks); ORIG.apps = clone(T.apps); ORIG.budget = clone(T.budget);
+        budgetEdit = null; store.set('budget', null);
         [edits, taskEdits, checkEdits].forEach((o) => Object.keys(o).forEach((k) => delete o[k]));
         appsEdit = null;
         store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits); store.set('apps', null);
@@ -883,18 +974,25 @@
 
   // 핀 번호 = 일정 카드 순서 번호. 연달아 같은 위치면 핀 하나에 번호를 함께 표시(예: 2·3)
   function dayPins(day, now) {
-    const pins = [];
+    const pins = [], route = [];
+    // 지도 이미지 범위 안에 있는 첫 장소로 핀을 찍음 (예: 공항이 지도 밖이면 숙소에 찍음)
+    const bb = T.mapImages?.[day.n]?.bounds;
+    const inMap = (g) => !bb || (g[0] >= bb[0][0] && g[0] <= bb[1][0] && g[1] >= bb[0][1] && g[1] <= bb[1][1]);
     day.blocks.forEach((b, i) => {
-      const p = (b.places || []).find((x) => T.geo[x.local]);
+      const ps = (b.places || []).filter((x) => T.geo[x.local]);
+      const p = ps.find((x) => inMap(T.geo[x.local])) || ps[0];
       if (!p) return;
       const geo = T.geo[p.local];
-      const last = pins[pins.length - 1];
       const status = blockStatus(b, i, day, now);
-      if (last && last.geo[0] === geo[0] && last.geo[1] === geo[1]) {
-        last.nums.push(i + 1);
-        if (status === 'now') last.status = 'now';
+      route.push(geo);
+      // 같은 위치(예: 숙소 출발·복귀)는 핀 하나에 번호를 함께 표시
+      const same = pins.find((s) => s.geo[0] === geo[0] && s.geo[1] === geo[1]);
+      if (same) {
+        same.nums.push(i + 1);
+        if (status === 'now') same.status = 'now';
       } else pins.push({ geo, p, b, i, nums: [i + 1], status });
     });
+    pins.route = route; // 동선 선은 일정 순서대로
     return pins;
   }
 
@@ -926,7 +1024,7 @@
       }).addTo(mapInst);
     } else el.classList.add('no-tiles');
 
-    if (pins.length > 1) L.polyline(pins.map((s) => s.geo), { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), weight: 3, opacity: .7, dashArray: '6 8' }).addTo(mapInst);
+    if (pins.length > 1) L.polyline(pins.route, { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), weight: 3, opacity: .7, dashArray: '6 8' }).addTo(mapInst);
 
     pins.forEach((s) => {
       const label = s.nums.join('·');
@@ -1225,6 +1323,217 @@
     if (pe[sec]?.[+i]) pe[sec][+i][k] = e.target.value;
   });
 
+  // ---------- 경비 탭 (가계부) ----------
+  const won = (n) => `${(Math.round(+n) || 0).toLocaleString('ko-KR')}원`;
+  const toNum = (v) => +String(v ?? '').replace(/[^\d]/g, '') || 0;
+  const BI = {
+    flight: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+    stay: '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8M2 16h20M6 10V7h5v3"/>',
+    ticket: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v2M14 11v2M14 16v2"/>',
+    sim: '<rect x="5" y="2" width="14" height="20" rx="2.5"/><rect x="9" y="12" width="6" height="6" rx="1"/>',
+    insurance: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+    ship: '<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 17l-1-5h18l-1 5M6 12V7h12v5M12 3v4"/>',
+    card: '<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/>',
+    food: '<path d="M4 3v8a2 2 0 0 0 4 0V3M6 13v8M17 3c-2 0-3 3-3 6s1 4 3 4v8"/>',
+    move: '<path d="M5 16h14M6 16l1.5-5h9L18 16"/><circle cx="8" cy="18" r="1.5"/><circle cx="16" cy="18" r="1.5"/>',
+    shop: '<path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+    etc: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
+  };
+  const CAT_RULES = [
+    ['flight', /항공|비행/], ['stay', /숙박|숙소|호텔/], ['ticket', /입장|티켓|패스/], ['sim', /이심|유심|esim|sim|로밍|와이파이/i],
+    ['insurance', /보험/], ['ship', /유람선|크루즈|배\b/], ['card', /카드|현금|환전/], ['food', /식|밥|카페|음식|간식/],
+    ['move', /택시|교통|지하철|디디|버스/], ['shop', /쇼핑|선물|기념품/],
+  ];
+  const catOf = (title, fallback) => (CAT_RULES.find(([, re]) => re.test(title || '')) || [fallback || 'etc'])[0];
+  const STATUS = { paid: '결제 완료', reserved: '예약 (결제 전)' };
+  const be = { total: null, pre: null, local: null }; // 섹션별 수정 중인 값
+
+  function moneyStats() {
+    const b = T.budget, people = b.people?.length ? b.people : ['한진', '희라'];
+    const sum = (g) => b.items.filter((x) => x.group === g).reduce((s, x) => s + (+x.amount || 0), 0);
+    const pre = sum('pre'), local = sum('local'), spent = pre + local;
+    const by = Object.fromEntries(people.map((p) => [p, 0]));
+    b.items.forEach((x) => {
+      if (by[x.payer] !== undefined) by[x.payer] += +x.amount || 0;
+      else people.forEach((p) => { by[p] += (+x.amount || 0) / people.length; }); // '각자'는 똑같이 나눔
+    });
+    return { people, pre, local, spent, left: (+b.total || 0) - spent, by };
+  }
+
+  // 가계부 한 줄: [아이콘] 항목 / 결제한 사람 ······ -금액 / 상태
+  function ledgerRow(x) {
+    const each = x.payer === '각자';
+    const who = each ? (x.note || '각자 부담') : `${x.payer} 결제${x.note ? ` · ${x.note}` : ''}`;
+    const st = x.status === 'reserved' ? `<em>${x.est ? '예약 · 예상 금액' : '예약 (결제 전)'}</em>` : x.est ? '예상 금액' : '결제 완료';
+    return `
+      <div class="led-row">
+        <span class="led-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${BI[catOf(x.title, x.cat)] || BI.etc}</svg></span>
+        <div class="led-main"><b>${esc(x.title)}</b><span>${esc(who)}</span></div>
+        <div class="led-amt"><b>-${won(x.amount)}</b><span>${st}</span></div>
+      </div>`;
+  }
+
+  function moneyForm(sec) {
+    const people = moneyStats().people;
+    return `
+      <div class="elist">
+        ${be[sec].map((r, i) => `
+          <div class="erow led-edit">
+            <div class="erow-stack">
+              <div class="erow">
+                <input class="inp" id="bf-${sec}-${i}" data-bf="${sec}.${i}.title" value="${esc(r.title)}" placeholder="항목 (예: 항공권)" aria-label="항목">
+                <input class="inp amt" data-bf="${sec}.${i}.amount" value="${r.amount ? (+r.amount).toLocaleString('ko-KR') : ''}" placeholder="금액" inputmode="numeric" aria-label="금액">
+              </div>
+              <div class="erow">
+                <select class="inp" data-bf="${sec}.${i}.payer" aria-label="결제한 사람">${[...people, '각자'].map((p) => `<option ${r.payer === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+                <select class="inp" data-bf="${sec}.${i}.status" aria-label="결제 상태">${Object.entries({ paid: '결제 완료', reserved: '예약' }).map(([k, v]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+                <label class="est-chk"><input type="checkbox" data-bf="${sec}.${i}.est" ${r.est ? 'checked' : ''}> 예상</label>
+              </div>
+            </div>
+            <button class="ed-del" data-be-del="${sec}.${i}" aria-label="${esc(r.title || '항목')} 삭제">${ic('trash')}</button>
+          </div>`).join('')}
+      </div>
+      <button class="ed-add" data-be-add="${sec}">${ic('plus')} 항목 추가</button>`;
+  }
+
+  // 환율 계산기 (위안 ↔ 원): 최신 환율을 불러와 이 기기에 기억, 못 불러오면 마지막 값 또는 대략값
+  const FX_DEFAULT = 200;
+  const fx = (() => {
+    const saved = store.get('fx', null);
+    return { rate: saved?.rate || FX_DEFAULT, at: saved?.at || null, live: !!saved, cny: '100', loading: false, failed: false };
+  })();
+  const fxFmt = (n, d = 0) => (Number.isFinite(n) ? n.toLocaleString('ko-KR', { maximumFractionDigits: d }) : '');
+  const fxNum = (v) => parseFloat(String(v ?? '').replace(/,/g, '')) || 0;
+  async function loadFx(force) {
+    if (fx.loading) return;
+    if (!force && fx.at && Date.now() - fx.at < 6 * 3600e3) return; // 6시간 안에 받은 값이면 그대로
+    fx.loading = true; fx.failed = false; drawFxMeta();
+    try {
+      const r = await fetch('https://open.er-api.com/v6/latest/CNY');
+      const j = await r.json();
+      const rate = j?.rates?.KRW;
+      if (!rate) throw new Error('no rate');
+      fx.rate = rate; fx.at = (j.time_last_update_unix || Date.now() / 1000) * 1000; fx.live = true;
+      store.set('fx', { rate: fx.rate, at: fx.at });
+      const k = document.getElementById('fx-krw');
+      if (k && document.activeElement !== k) k.value = fxFmt(fxNum(fx.cny) * fx.rate);
+    } catch (e) { fx.failed = true; }
+    fx.loading = false; drawFxMeta();
+  }
+  function fxMetaText() {
+    const r = `1위안 = ${fxFmt(fx.rate, 2)}원`;
+    if (fx.loading) return `${r} · 최신 환율 불러오는 중…`;
+    if (!fx.live) return `${r} (대략) · 최신 환율을 불러오지 못했어요`;
+    const d = new Date(fx.at);
+    const when = `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 기준`;
+    return `${r} · ${when}${fx.failed ? ' (새로 불러오지 못했어요)' : ''}`;
+  }
+  function drawFxMeta() { const m = document.getElementById('fx-meta'); if (m) m.textContent = fxMetaText(); }
+  function fxHTML() {
+    return `
+      <section class="fx" aria-label="환율 계산기">
+        <div class="fx-row"><b>CNY</b><input class="fx-inp" id="fx-cny" data-fx="cny" value="${fxFmt(fxNum(fx.cny), 2)}" inputmode="decimal" aria-label="위안"><span>위안</span></div>
+        <div class="fx-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M8 4v16M5 17l3 3 3-3M16 20V4M13 7l3-3 3 3"/></svg></div>
+        <div class="fx-row"><b>KRW</b><input class="fx-inp" id="fx-krw" data-fx="krw" value="${fxFmt(fxNum(fx.cny) * fx.rate)}" inputmode="numeric" aria-label="원"><span>원</span></div>
+        <div class="fx-meta"><span id="fx-meta">${fxMetaText()}</span><button class="text-btn" data-fx-reload>새로고침</button></div>
+      </section>`;
+  }
+  // 한쪽에 입력하면 다른 쪽을 바로 계산
+  $('#view').addEventListener('input', (e) => {
+    const k = e.target.dataset.fx;
+    if (!k) return;
+    const v = fxNum(e.target.value);
+    if (k === 'cny') { fx.cny = String(v); $('#fx-krw').value = e.target.value ? fxFmt(v * fx.rate) : ''; }
+    else { fx.cny = String(v / fx.rate); $('#fx-cny').value = e.target.value ? fxFmt(v / fx.rate, 2) : ''; }
+  });
+  $('#view').addEventListener('focusout', (e) => {
+    const k = e.target.dataset?.fx;
+    if (k && e.target.value) e.target.value = fxFmt(fxNum(e.target.value), k === 'cny' ? 2 : 0);
+  });
+  $('#view').addEventListener('focusin', (e) => { if (e.target.dataset?.fx) e.target.select(); });
+
+  // 묶음(사전 결제·현지 경비): 머리줄에 합계만, 사전 결제는 눌러야 상세가 펼쳐짐
+  const moneyOpen = { pre: false, local: true };
+  function moneyGroup(sec, title, fold) {
+    const list = T.budget.items.filter((x) => x.group === sec);
+    const total = list.reduce((s, x) => s + (+x.amount || 0), 0);
+    const editing = !!be[sec];
+    const open = editing || !fold || moneyOpen[sec];
+    const sum = `<span class="lg-sum">${total ? `-${won(total)} · ` : ''}${list.length}건</span>`;
+    const head = fold
+      ? `<button class="lg-head" data-mo="${sec}" aria-expanded="${open}"><span class="lg-title">${title}</span>${sum}${ic('chev', 'icon lg-chev')}</button>`
+      : `<div class="lg-head"><span class="lg-title">${title}</span>${sum}</div>`;
+    const body = editing ? moneyForm(sec)
+      : `${list.map(ledgerRow).join('') || `<p class="empty">${sec === 'local' ? '여행 중에 쓴 경비를 추가해 주세요' : '항목이 없어요'}</p>`}`;
+    return `
+      <section class="lg ${open ? 'open' : ''}">
+        ${head}
+        ${open ? `<div class="lg-body">${body}
+          ${editing ? '' : `<button class="ed-add lg-add" data-qa="${sec}">${ic('plus')} 항목 추가</button>`}
+          <div class="lg-foot"><button class="text-btn ${editing ? 'done' : ''}" data-be="${sec}">${editing ? '완료' : '항목 수정'}</button></div></div>` : ''}
+      </section>`;
+  }
+
+  function renderMoney(focusId) {
+    const b = T.budget, s = moneyStats();
+    const over = s.left < 0;
+    const editTotal = be.total !== null;
+    $('#view').innerHTML = `
+      <div class="page money">
+        <div><h2>여행 경비</h2><div class="sync" data-s="${remote.status}">${syncLabel()}</div></div>
+        ${fxHTML()}
+        <section class="msum">
+          <div class="msum-main"><span>${over ? '예산 초과' : '남은 예산'}</span><b class="${over ? 'over' : ''}">${over ? '-' : ''}${won(Math.abs(s.left))}</b></div>
+          <div class="msum-rows">
+            <div><span>예상 총경비 <button class="text-btn ${editTotal ? 'done' : ''}" data-be="total">${editTotal ? '완료' : '수정'}</button></span>
+              ${editTotal
+                ? `<input class="inp amt" id="bf-total" data-bf="total" value="${toNum(be.total).toLocaleString('ko-KR')}" inputmode="numeric" aria-label="예상 총경비">`
+                : `<b class="plus">+${won(b.total)}</b>`}</div>
+            <div><span>지출</span><b>-${won(s.spent)}</b></div>
+          </div>
+        </section>
+        <div class="lgs">
+          ${moneyGroup('pre', '사전 결제', true)}
+          ${moneyGroup('local', '현지 경비', false)}
+        </div>
+      </div>`;
+    if (focusId) document.getElementById(focusId)?.focus();
+    loadFx();
+  }
+
+  function startMoneyEdit(sec) {
+    if (sec === 'total') be.total = String(T.budget.total || '');
+    else be[sec] = T.budget.items.filter((x) => x.group === sec).map((x) => ({ ...x }));
+  }
+  function commitMoneyEdit(sec) {
+    if (sec === 'total') { T.budget.total = toNum(be.total); be.total = null; }
+    else {
+      const rows = be[sec].map((r, i) => ({
+        ...r, id: r.id || newId(i), group: sec, title: (r.title || '').trim(), amount: toNum(r.amount),
+        cat: catOf(r.title, r.cat), payer: r.payer || moneyStats().people[0], status: r.status || 'paid', est: !!r.est,
+      })).filter((r) => r.title || r.amount);
+      const others = T.budget.items.filter((x) => x.group !== sec);
+      T.budget.items = sec === 'pre' ? [...rows, ...others] : [...others, ...rows];
+      be[sec] = null;
+    }
+    budgetEdit = clone(T.budget);
+    persist();
+  }
+
+  $('#view').addEventListener('input', (e) => {
+    const p = e.target.dataset.bf;
+    if (!p) return;
+    if (p === 'total') { be.total = e.target.value; return; }
+    const [sec, i, k] = p.split('.');
+    const row = be[sec]?.[+i];
+    if (!row) return;
+    row[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  });
+  // 금액 칸은 입력을 마치면 1,000 단위 쉼표로 정리
+  $('#view').addEventListener('focusout', (e) => {
+    if (e.target.matches?.('.amt, .amt-lg') && e.target.value) e.target.value = toNum(e.target.value).toLocaleString('ko-KR');
+  });
+
   // ---------- 이날 확인할 것 (바텀시트) ----------
   let cs = null; // { n, editing, draft }
 
@@ -1359,6 +1668,139 @@
     $('#driver-ko').textContent = p.ko;
     $('#driver').classList.add('open');
   }
+
+  // ---------- 경비 빠른 입력 (전체 화면 + 숫자 키패드) ----------
+  const QA_CATS = [['food', '식사'], ['move', '교통'], ['shop', '쇼핑'], ['ticket', '관광'], ['stay', '숙박'], ['etc', '기타']];
+  let qa = null; // { group, expr, cur, cat, title, payer }
+  document.body.insertAdjacentHTML('beforeend', `
+    <section id="quick" class="quick" role="dialog" aria-modal="true" aria-labelledby="qa-title" hidden>
+      <header class="qa-top"><h4 id="qa-title"></h4><button class="qa-x" data-q="close" aria-label="닫기">${ic('close')}</button></header>
+      <div class="qa-body" id="qa-body"></div>
+      <button class="qa-ok" data-q="ok">확인</button>
+      <div class="qa-pad" aria-label="숫자 키패드">
+        <div class="qa-nums">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '00', ',000'].map((k) => `<button class="qa-k" data-k="${k}">${k}</button>`).join('')}</div>
+        <div class="qa-ops">
+          <button class="qa-k op" data-k="back" aria-label="지우기"><svg class="icon" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
+          <button class="qa-k op" data-k="+" aria-label="더하기">+</button>
+          <button class="qa-k op" data-k="-" aria-label="빼기">−</button>
+          <button class="qa-k op" data-k="*" aria-label="곱하기">×</button>
+          <button class="qa-k op" data-k="/" aria-label="나누기">÷</button>
+        </div>
+      </div>
+    </section>`);
+
+  const OPS = '+-*/';
+  function qaCalc(expr) { // 곱하기·나누기 먼저, 그다음 더하기·빼기
+    const t = (expr.match(/\d+|[+\-*/]/g) || []);
+    if (OPS.includes(t[t.length - 1])) t.pop();
+    const st = [];
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === '*' || t[i] === '/') { const a = st.pop(), b = +t[++i]; st.push(t[i - 1] === '*' ? a * b : (b ? a / b : a)); }
+      else st.push(OPS.includes(t[i]) ? t[i] : +t[i]);
+    }
+    let r = +st[0] || 0;
+    for (let i = 1; i < st.length; i += 2) r = st[i] === '+' ? r + (+st[i + 1] || 0) : r - (+st[i + 1] || 0);
+    return Math.max(0, r);
+  }
+  const qaShow = (expr) => (expr.match(/\d+|[+\-*/]/g) || []).map((x) => (OPS.includes(x) ? ` ${{ '+': '+', '-': '−', '*': '×', '/': '÷' }[x]} ` : (+x).toLocaleString('ko-KR'))).join('');
+
+  function openQuick(group) {
+    const people = moneyStats().people;
+    qa = { group, expr: '', cur: group === 'local' ? 'CNY' : 'KRW', cat: group === 'local' ? 'food' : 'etc', title: '', payer: store.get('qaPayer', people[0]) };
+    $('#qa-title').textContent = group === 'local' ? '현지 경비 추가' : '사전 결제 추가';
+    drawQuick();
+    $('#quick').hidden = false;
+    requestAnimationFrame(() => $('#quick').classList.add('open'));
+    document.body.style.overflow = 'hidden';
+  }
+  function closeQuick() {
+    $('#quick').classList.remove('open');
+    setTimeout(() => { $('#quick').hidden = true; }, 200);
+    document.body.style.overflow = '';
+    qa = null;
+  }
+  function drawQuick() {
+    const people = [...moneyStats().people, '각자'];
+    $('#qa-body').innerHTML = `
+      <div class="qa-amt-row">
+        <div class="qa-amt" id="qa-amt"></div>
+        <button class="qa-clear" data-q="clear" aria-label="금액 지우기">${ic('close')}</button>
+      </div>
+      <p class="qa-conv" id="qa-conv"></p>
+      <div class="qa-field"><span>통화</span><div class="qa-chips">
+        ${[['KRW', '원'], ['CNY', '위안']].map(([k, v]) => `<button class="qa-chip" data-cur="${k}" aria-pressed="${qa.cur === k}">${v}</button>`).join('')}</div></div>
+      <div class="qa-field"><span>분류</span><div class="qa-chips">
+        ${QA_CATS.map(([k, v]) => `<button class="qa-chip" data-cat="${k}" aria-pressed="${qa.cat === k}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${BI[k]}</svg>${v}</button>`).join('')}</div></div>
+      <label class="qa-field"><span>내용</span><input class="qa-inp" id="qa-name" value="${esc(qa.title)}" placeholder="입력하세요 (예: 샤오롱바오)"></label>
+      <div class="qa-field"><span>결제</span><div class="qa-chips">
+        ${people.map((p) => `<button class="qa-chip" data-payer="${esc(p)}" aria-pressed="${qa.payer === p}">${esc(p)}</button>`).join('')}</div></div>`;
+    drawAmt();
+  }
+  function drawAmt() {
+    const unit = qa.cur === 'CNY' ? '위안' : '원';
+    const v = qaCalc(qa.expr);
+    const hasOp = /[+\-*/]/.test(qa.expr);
+    $('#qa-amt').innerHTML = qa.expr ? `${esc(qaShow(qa.expr))}<small>${unit}</small>` : `<span class="ph">0${unit}</span>`;
+    const krw = Math.round(qa.cur === 'CNY' ? v * fx.rate : v);
+    const parts = [];
+    if (hasOp) parts.push(`= ${fxFmt(v, 2)}${unit}`);
+    if (qa.cur === 'CNY' && v) parts.push(`약 ${won(krw)} (1위안 = ${fxFmt(fx.rate, 2)}원)`);
+    $('#qa-conv').textContent = parts.join(' · ');
+  }
+  function qaKey(k) {
+    const last = qa.expr.slice(-1);
+    if (k === 'back') qa.expr = qa.expr.slice(0, -1);
+    else if (OPS.includes(k)) { if (!qa.expr) return; qa.expr = OPS.includes(last) ? qa.expr.slice(0, -1) + k : qa.expr + k; }
+    else if (k === '00' || k === ',000') { if (!qa.expr || OPS.includes(last)) return; qa.expr += k === '00' ? '00' : '000'; }
+    else qa.expr += k;
+    if (qa.expr.length > 40) qa.expr = qa.expr.slice(0, 40);
+    drawAmt();
+  }
+  function saveQuick() {
+    const v = qaCalc(qa.expr);
+    if (!v) { toast('금액을 입력해 주세요'); return; }
+    const amount = Math.round(qa.cur === 'CNY' ? v * fx.rate : v);
+    const label = QA_CATS.find(([k]) => k === qa.cat)?.[1] || '기타';
+    const title = ($('#qa-name').value || '').trim() || label;
+    const item = { id: newId(), group: qa.group, cat: qa.cat, title, amount, payer: qa.payer, status: 'paid', est: false };
+    if (qa.cur === 'CNY') item.note = `${fxFmt(v, 2)}위안`;
+    const list = T.budget.items;
+    const lastIdx = list.map((x) => x.group).lastIndexOf(qa.group);
+    list.splice(lastIdx < 0 ? (qa.group === 'pre' ? 0 : list.length) : lastIdx + 1, 0, item);
+    store.set('qaPayer', qa.payer);
+    budgetEdit = clone(T.budget);
+    persist();
+    if (qa.group === 'pre') moneyOpen.pre = true;
+    closeQuick();
+    const y = window.scrollY; renderMoney(); window.scrollTo(0, y);
+    toast(`${title} ${won(amount)} 추가했어요`);
+  }
+  $('#quick').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || !qa) return;
+    const d = b.dataset;
+    if (d.k) qaKey(d.k);
+    else if (d.q === 'close') closeQuick();
+    else if (d.q === 'ok') saveQuick();
+    else if (d.q === 'clear') { qa.expr = ''; drawAmt(); }
+    else if (d.cur || d.cat || d.payer) {
+      qa.title = $('#qa-name').value;
+      if (d.cur) qa.cur = d.cur; if (d.cat) qa.cat = d.cat; if (d.payer) qa.payer = d.payer;
+      drawQuick();
+    }
+  });
+  // PC에서는 키보드 숫자로도 입력 (내용 입력칸에 있을 때는 제외)
+  document.addEventListener('keydown', (e) => {
+    if (!qa) return;
+    if (e.key === 'Escape') return closeQuick();
+    if (e.target.id === 'qa-name') { if (e.key === 'Enter') saveQuick(); return; }
+    if (/^\d$/.test(e.key)) qaKey(e.key);
+    else if (OPS.includes(e.key)) qaKey(e.key);
+    else if (e.key === 'Backspace') qaKey('back');
+    else if (e.key === 'Enter') saveQuick();
+    else return;
+    e.preventDefault();
+  });
 
   // ---------- 공통 ----------
   let toastTimer;
@@ -1645,14 +2087,34 @@
     if (state.tab !== 'plan') dropMap();
     if (state.tab === 'plan') renderPlan();
     else if (state.tab === 'prep') renderPrep();
+    else if (state.tab === 'money') renderMoney();
     else renderAddr();
   }
 
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#editor, #flight')) return;
-    const el = e.target.closest('[data-tab],[data-block],[data-flight],[data-day],[data-goday],[data-copy],[data-show],[data-task],[data-edit],[data-checks],[data-pe],[data-pe-add],[data-pe-del]');
+    if (e.target.closest('#editor, #flight, #quick')) return;
+    const el = e.target.closest('[data-tab],[data-block],[data-flight],[data-day],[data-goday],[data-copy],[data-show],[data-task],[data-edit],[data-checks],[data-pe],[data-pe-add],[data-pe-del],[data-be],[data-be-add],[data-be-del],[data-mo],[data-fx-reload],[data-qa]');
     if (!el) return;
     const d = el.dataset;
+    if (d.qa) return openQuick(d.qa);
+    if ('fxReload' in d) return loadFx(true);
+    const keepY = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+    if (d.mo) { moneyOpen[d.mo] = !moneyOpen[d.mo]; return keepY(() => renderMoney()); }
+    if (d.be) {
+      const sec = d.be, on = sec === 'total' ? be.total !== null : !!be[sec];
+      if (on) { commitMoneyEdit(sec); toast('저장했어요'); } else startMoneyEdit(sec);
+      return keepY(() => renderMoney(!on && sec === 'total' ? 'bf-total' : null));
+    }
+    if (d.beAdd) {
+      const sec = d.beAdd;
+      be[sec].push({ id: null, title: '', amount: '', payer: sec === 'local' ? '각자' : moneyStats().people[0], status: 'paid', est: false });
+      return keepY(() => renderMoney(`bf-${sec}-${be[sec].length - 1}`));
+    }
+    if (d.beDel) {
+      const [sec, i] = d.beDel.split('.');
+      be[sec].splice(+i, 1);
+      return keepY(() => renderMoney());
+    }
     if (d.block) openBlockSheet(d.block);
     else if (d.flight) openFlight(d.flight);
     else if (d.edit) { if (bs) closeSheet(); openEditor(d.edit); }
@@ -1701,7 +2163,7 @@
   render();
   connectRemote();
   // PC 미리보기를 열었을 때 아직 파일에 안 들어간 수정분이 있으면 바로 저장
-  if (LOCAL_FILE && (Object.keys(edits).length || Object.keys(taskEdits).length || Object.keys(checkEdits).length || Array.isArray(appsEdit))) saveDataFile();
+  if (LOCAL_FILE && (Object.keys(edits).length || Object.keys(taskEdits).length || Object.keys(checkEdits).length || Array.isArray(appsEdit) || budgetEdit)) saveDataFile();
 })();
 </script>
 </body>
