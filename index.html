@@ -63,6 +63,7 @@
     --bg: #F9F9F9;
     --surface: #FFFFFF;
     --accent-line: #FFD3D3;
+    --ok-blue: #1A6DE0;
     --surface-2: #F5F6F8;
     --line: #ECEDF0;
     --ink: #111214;
@@ -105,8 +106,6 @@
   .hero h1 { margin: 0; font-size: 26px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
   .hero-date { font-size: 14px; color: var(--ink-2); }
   .sync { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
-  .sync::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
-  .sync[data-s="shared"]::before { background: #1FA463; }
   .live-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
   .switch { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
   .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
@@ -216,6 +215,7 @@
   .tl-title { font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
   .tl-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 13px; color: var(--ink-3); }
   .tl-meta em { font-style: normal; font-weight: 600; color: var(--accent); }
+  .tl-meta em.ok { color: var(--ok-blue); }
   .tl-transit .tl-rail { align-items: center; }
   .tl-tic { position: relative; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); border: 1px solid #D5D8DD; color: var(--ink-2); display: grid; place-items: center; }
   .tl-tic .icon { width: 14px; height: 14px; }
@@ -333,6 +333,7 @@
   .tags { display: flex; flex-wrap: wrap; gap: 4px; }
   .tag { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--ink-2); }
   .tag.reserve, .tag.deadline, .tag.passport { background: var(--accent-soft); color: var(--accent); }
+  .tag.booked { background: #EAF2FF; color: var(--ok-blue); }
 
   .places { display: flex; flex-direction: column; gap: 6px; }
   .place { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 8px 8px 12px; }
@@ -534,16 +535,17 @@
   // 태그: 종류(회색) + 주의(레드)
   const TAGS = {
     flight: '항공', arrive: '도착', depart: '출발', stay: '숙소', sight: '관광', food: '음식점', meal: '식사',
-    shop: '쇼핑', view: '야경·뷰', move: '이동', reserve: '예약 필요', passport: '여권 필수', cold: '추위 대비', indoor: '실내 위주',
+    shop: '쇼핑', view: '야경·뷰', move: '이동', reserve: '예약 필요', booked: '예약완료', passport: '여권 필수', cold: '추위 대비', indoor: '실내 위주',
   };
   const TAG_LABEL = { ...TAGS, deadline: '출발' }; // 예전 '출발 마감' 태그는 '출발'로 표시
-  const TAG_ALERT = new Set(['reserve', 'passport']);
+  const TAG_ALERT = new Set(['reserve', 'passport']); // 레드
+  const TAG_OK = new Set(['booked']);                 // 파랑
   function metaHTML(b, withSub) {
     const tags = (b.tags || []).filter((t) => TAG_LABEL[t]);
-    const plain = tags.filter((t) => !TAG_ALERT.has(t)).map((t) => TAG_LABEL[t]);
-    const alert = tags.filter((t) => TAG_ALERT.has(t)).map((t) => TAG_LABEL[t]);
-    if (!plain.length && !alert.length) return withSub && b.sub ? `<span class="tl-meta"><span>${esc(b.sub)}</span></span>` : '';
-    return `<span class="tl-meta">${plain.length ? `<span>${esc(plain.join(' · '))}</span>` : ''}${alert.map((a) => `<em>${esc(a)}</em>`).join('')}</span>`;
+    const plain = tags.filter((t) => !TAG_ALERT.has(t) && !TAG_OK.has(t)).map((t) => TAG_LABEL[t]);
+    const marks = tags.filter((t) => TAG_ALERT.has(t) || TAG_OK.has(t));
+    if (!plain.length && !marks.length) return withSub && b.sub ? `<span class="tl-meta"><span>${esc(b.sub)}</span></span>` : '';
+    return `<span class="tl-meta">${plain.length ? `<span>${esc(plain.join(' · '))}</span>` : ''}${marks.map((t) => `<em${TAG_OK.has(t) ? ' class="ok"' : ''}>${esc(TAG_LABEL[t])}</em>`).join('')}</span>`;
   }
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -556,7 +558,7 @@
     tab: 'plan',
     day: 1,
     live: false,
-    done: new Set(store.get('done', [])),
+    done: new Set(store.get('done', T.done || [])),
     open: new Set(),
     q: '',
   };
@@ -566,6 +568,15 @@
   //  - 쓸 수 없으면(로그아웃 등): 이 브라우저에만 저장
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps });
+  const LOCAL_FILE = ['localhost', '127.0.0.1'].includes(location.hostname);
+  // GitHub 등에 새 data.js가 올라오면, 이 기기에만 남아 있던 예전 수정분은 비우고 새 파일 기준으로 보여줌
+  //  (체크 표시는 새 파일의 체크 + 이 기기의 체크를 합침)
+  if (!LOCAL_FILE && T.savedAt && store.get('base', null) !== T.savedAt) {
+    ['edits', 'taskEdits', 'checkEdits', 'apps'].forEach((k) => { try { localStorage.removeItem('dbd:' + k); } catch {} });
+    state.done = new Set([...(T.done || []), ...store.get('done', [])]);
+    store.set('done', [...state.done]);
+    store.set('base', T.savedAt);
+  }
   const edits = store.get('edits', {});         // '일차-순서' → 수정된 블록
   const taskEdits = store.get('taskEdits', {}); // 할 일 id → 수정된 할 일 (null = 삭제)
   const checkEdits = store.get('checkEdits', {}); // 일차 → 수정한 '이날 확인할 것' 목록
@@ -617,6 +628,7 @@
   function persist() {
     store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits);
     store.set('apps', appsEdit); store.set('done', [...state.done]);
+    saveDataFile();
     if (!remote.db) return;
     if (remote.readOnly) return warnReadOnly();
     const cur = currentMaps();
@@ -630,6 +642,30 @@
       });
     });
   }
+  // PC 미리보기(localhost)에서 바꾼 내용은 data.js 파일에 바로 저장
+  //  → github-upload/data.js 도 함께 갱신되므로 그 파일을 GitHub에 올리면 모두에게 반영됨
+  let fileTimer = null;
+  function saveDataFile() {
+    if (!LOCAL_FILE) return;
+    clearTimeout(fileTimer);
+    fileTimer = setTimeout(async () => {
+      const data = { ...T, done: [...state.done], savedAt: new Date().toISOString() };
+      const text = '// 노션 「2026 희라랑 오빠랑 상하이 3박4일」 일정을 구조화한 데이터\n'
+        + '// PC 미리보기에서 수정하면 이 파일이 자동으로 다시 저장돼요\n'
+        + `window.TRIP = ${JSON.stringify(data, null, 2)};\n`;
+      try {
+        const r = await fetch('data.js', { method: 'PUT', body: text });
+        if (!r.ok) throw new Error(r.status);
+        // 파일에 반영됐으니 원본을 지금 내용으로 바꾸고 변경분은 비움
+        ORIG.days = clone(T.days); ORIG.tasks = clone(T.tasks); ORIG.apps = clone(T.apps);
+        [edits, taskEdits, checkEdits].forEach((o) => Object.keys(o).forEach((k) => delete o[k]));
+        appsEdit = null;
+        store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits); store.set('apps', null);
+        if (!saveDataFile.told) { saveDataFile.told = true; toast('data.js에 저장했어요 · GitHub에 올리면 반영돼요'); }
+      } catch (e) { console.warn('data.js 저장 실패', e); toast('data.js 파일 저장에 실패했어요'); }
+    }, 700);
+  }
+
   // 다른 사람이 바꾼 내용이 들어오면 화면에 반영
   function onRemote(c, snap) {
     const map = {};
@@ -782,8 +818,14 @@
   }
 
   // ---------- 일정 탭 ----------
+  // 할 일과 연결되지 않은 확인 항목도 체크할 수 있게 일차+문구로 고유 키를 만듦
+  function ckKey(n, c) {
+    if (c.task) return c.task;
+    let h = 0; for (const ch of c.text) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return `k${n}_${h.toString(36)}`;
+  }
   function openChecks(day) {
-    return day.checks.filter((c) => c.task && !state.done.has(c.task));
+    return day.checks.filter((c) => !state.done.has(ckKey(day.n, c)));
   }
 
   function placeHTML(p, opts = {}) {
@@ -917,7 +959,6 @@
           ${status === 'now' ? '<span class="now-label">지금</span>' : status === 'next' ? '<span class="next-label">다음</span>' : ''}
           <b class="tl-title">${esc(b.title)}</b>
           ${metaHTML(b, true)}
-          ${edits[key] ? '<span class="edited">수정됨</span>' : ''}
         </button>
       </div>
       ${b.transitNext ? `
@@ -952,7 +993,6 @@
               </div>
               ${a.note ? `<span class="alt-note">${esc(a.note)}</span>` : ''}
             </div>`).join('')}
-          ${b.link ? `<button class="crosslink" data-goday="${b.link.day}">${ic('link')} ${esc(b.link.text)}</button>` : ''}
           ${b.tasks?.length ? `<div class="tasks">${b.tasks.map((id) => taskHTML(id)).join('')}</div>` : ''}`;
   }
   const airportCode = (name) => (/\(([A-Z]{3})\)/.exec(name || '') || [])[1] || name;
@@ -1208,11 +1248,10 @@
       <button class="ed-add" data-ck-add>${ic('plus')} 항목 추가</button>`
       : day.checks.length ? `
       <div class="clist">
-        ${day.checks.map((c) => c.task ? `
-          <button class="citem" role="checkbox" aria-checked="${state.done.has(c.task)}" data-ck-task="${c.task}">
-            <span class="box">${state.done.has(c.task) ? ic('check') : ''}</span><p>${esc(c.text)}</p>
-          </button>` : `
-          <div class="citem"><span class="dot"></span><p>${esc(c.text)}</p></div>`).join('')}
+        ${day.checks.map((c) => { const k = ckKey(cs.n, c); return `
+          <button class="citem" role="checkbox" aria-checked="${state.done.has(k)}" data-ck-task="${k}">
+            <span class="box">${state.done.has(k) ? ic('check') : ''}</span><p>${esc(c.text)}</p>
+          </button>`; }).join('')}
       </div>` : '<p class="empty">확인할 항목이 없어요. 수정을 눌러 추가해 보세요.</p>';
     $('#sheet').innerHTML = `
       <div class="grip"></div>
@@ -1661,6 +1700,8 @@
 
   render();
   connectRemote();
+  // PC 미리보기를 열었을 때 아직 파일에 안 들어간 수정분이 있으면 바로 저장
+  if (LOCAL_FILE && (Object.keys(edits).length || Object.keys(taskEdits).length || Object.keys(checkEdits).length || Array.isArray(appsEdit))) saveDataFile();
 })();
 </script>
 </body>
