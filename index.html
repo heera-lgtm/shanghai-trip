@@ -394,9 +394,13 @@
   .progress-top em { font-style: normal; font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
   .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s; }
-  .app-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .app-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .app-row .app-txt { flex: 1; min-width: 0; }
+  .app-row > .icon { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
+  a.app-row:active { background: var(--surface-2); }
   .app-row:last-child { border-bottom: 0; }
   .app-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink-2); flex: none; }
+  img.app-ic { object-fit: cover; background: var(--surface); outline: 1px solid rgba(17,18,20,.06); outline-offset: -1px; }
   .app-row b { font-size: 14px; display: block; }
   .app-row b em { font-style: normal; font-size: 11px; font-weight: 600; color: var(--ink-3); margin-left: 6px; }
   .app-row p { margin: 0; font-size: 13px; color: var(--ink-2); }
@@ -487,15 +491,16 @@
   .est-chk input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 
   /* 현지어 주소 탭 */
+  #addr-results { display: flex; flex-direction: column; gap: 24px; }
   .addr-page .place { background: var(--surface); box-shadow: var(--shadow); padding: 10px 8px 10px 14px; }
   .tl-km { font-weight: 700; color: var(--ink); }
   .pill-tabs { display: flex; gap: 6px; }
   .pill-tabs .daychip { flex: 0 0 auto; padding: 0 16px; font-size: 14px; height: 38px; }
-  .mv { display: flex; flex-direction: column; flex: none; }
-  .mv-btn { width: 30px; height: 22px; display: grid; place-items: center; color: var(--ink-3); border-radius: 6px; }
-  .mv-btn:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
-  .mv-btn:disabled { opacity: .3; }
-  .mv-btn .icon { width: 16px; height: 16px; }
+  .drag-h { flex: none; width: 32px; height: 44px; display: grid; place-items: center; color: var(--ink-3); border-radius: 8px; cursor: grab; touch-action: none; }
+  .drag-h:hover { color: var(--ink); background: var(--surface-2); }
+  .drag-h .icon { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .erow.dragging { position: relative; z-index: 5; background: var(--bg); border-radius: 12px; box-shadow: 0 8px 20px rgba(17,18,20,.14); }
+  .erow.dragging .drag-h { cursor: grabbing; color: var(--accent); }
   .ph-list { display: flex; flex-direction: column; gap: 10px; }
   .ph-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 4px; }
   .ph-zh { margin: 0; font-family: var(--font-local); font-size: 19px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
@@ -1281,6 +1286,23 @@
     return ids.sort((a, b) => (hasO ? ord(a) - ord(b) : when === 'trip' ? (T.tasks[a].day || 0) - (T.tasks[b].day || 0) || base.get(a) - base.get(b) : base.get(a) - base.get(b)));
   };
 
+  // 필수앱 아이콘: 이름에 들어간 단어로 앱스토어 아이콘 연결 (없으면 첫 글자)
+  // [이름 규칙, 아이콘, 플레이스토어 id] — 지하철 QR은 알리페이 안 기능이라 알리페이로 연결
+  const APP_ICONS = [
+    [/디디|didi|滴滴/i, 'didi', 'com.sdu.didi.psnger'], [/지하철|metro|大都会/i, 'metro', 'com.eg.android.AlipayGphone'],
+    [/고덕|amap|高德/i, 'amap', 'com.autonavi.minimap'], [/도깨비/, 'dokkaebi', 'com.rokebiesim'],
+    [/디엔핑|dianping|点评/i, 'dianping', 'com.dianping.v1'], [/디즈니|disney/i, 'disney', 'com.disney.shanghaidisneyland_goo'],
+    [/위챗|wechat|微信/i, 'wechat', 'com.tencent.mm'], [/파파고|papago/i, 'papago', 'com.naver.labs.translator'],
+    [/알리페이|alipay|支付宝/i, 'alipay', 'com.eg.android.AlipayGphone'],
+  ];
+  const appPlay = (name) => APP_ICONS.find(([re]) => re.test(name))?.[2];
+  function appIcon(name) {
+    const hit = APP_ICONS.find(([re]) => re.test(name));
+    return hit
+      ? `<img class="app-ic" src="icons/${hit[1]}.jpg" alt="" width="36" height="36" loading="lazy">`
+      : `<span class="app-ic">${esc(name.slice(0, 1))}</span>`;
+  }
+
   function startPrepEdit(sec) {
     if (sec === 'apps') pe.apps = T.apps.map((a) => ({ ...a }));
     else pe[sec] = prepIds(sec).map((id) => ({ id, text: T.tasks[id].text, day: T.tasks[id].day || state.day }));
@@ -1311,13 +1333,70 @@
     pe[sec] = null;
   }
 
-  // 순서 바꾸기 버튼 (위로/아래로)
+  // 순서 바꾸기: 손잡이를 끌어서 이동 (키보드는 위/아래 화살표)
   function moveBtns(sec, i, n) {
-    return `<div class="mv">
-      <button class="mv-btn" data-pe-mv="${sec}.${i}.-1" ${i === 0 ? 'disabled' : ''} aria-label="위로 올리기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
-      <button class="mv-btn" data-pe-mv="${sec}.${i}.1" ${i === n - 1 ? 'disabled' : ''} aria-label="아래로 내리기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    </div>`;
+    return `<button type="button" class="drag-h" data-drag="${sec}.${i}" aria-label="${i + 1}번째 항목 순서 바꾸기, 끌거나 위아래 화살표로 이동"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></button>`;
   }
+
+  function movePrepRow(sec, from, to) {
+    const list = pe[sec];
+    if (!list || from === to || to < 0 || to >= list.length) return false;
+    list.splice(to, 0, list.splice(from, 1)[0]);
+    const y = window.scrollY; renderPrep(); window.scrollTo(0, y);
+    return true;
+  }
+
+  // 끌어서 이동
+  document.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.drag-h');
+    if (!h || e.button > 0) return;
+    e.preventDefault();
+    const [sec, si] = h.dataset.drag.split('.'), from = +si;
+    const row = h.parentElement, listEl = row.parentElement;
+    const rows = [...listEl.children];
+    const rects = rows.map((r) => r.getBoundingClientRect());
+    const gap = rows.length > 1 ? rects[1].top - rects[0].bottom : 8;
+    const step = rects[from].height + gap;
+    const startY = e.clientY;
+    let to = from;
+    row.classList.add('dragging');
+    rows.forEach((r) => { if (r !== row) r.style.transition = 'transform .15s'; });
+    h.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const dy = ev.clientY - startY;
+      row.style.transform = `translateY(${dy}px)`;
+      const mid = rects[from].top + rects[from].height / 2 + dy;
+      to = from;
+      rects.forEach((r, k) => {
+        const c = r.top + r.height / 2;
+        if (k > from && mid > c) to = k;
+        if (k < from && mid < c && to === from) to = k;
+      });
+      rows.forEach((r, k) => {
+        if (r === row) return;
+        const shift = k > from && k <= to ? -step : k < from && k >= to ? step : 0;
+        r.style.transform = shift ? `translateY(${shift}px)` : '';
+      });
+    };
+    const end = () => {
+      h.removeEventListener('pointermove', move);
+      h.removeEventListener('pointerup', end);
+      h.removeEventListener('pointercancel', end);
+      rows.forEach((r) => { r.style.transform = ''; r.style.transition = ''; });
+      row.classList.remove('dragging');
+      if (movePrepRow(sec, from, to)) document.querySelector(`[data-drag="${sec}.${to}"]`)?.focus();
+    };
+    h.addEventListener('pointermove', move);
+    h.addEventListener('pointerup', end);
+    h.addEventListener('pointercancel', end);
+  });
+  document.addEventListener('keydown', (e) => {
+    const h = e.target.closest?.('.drag-h');
+    if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const [sec, si] = h.dataset.drag.split('.'), from = +si, to = from + (e.key === 'ArrowUp' ? -1 : 1);
+    if (movePrepRow(sec, from, to)) document.querySelector(`[data-drag="${sec}.${to}"]`)?.focus();
+  });
 
   function prepHead(sec, title) {
     const on = !!pe[sec];
@@ -1378,10 +1457,15 @@
           ${pe.trip ? prepTaskForm('trip') : `<div class="panel">${prepIds('trip').map((id) => taskHTML(id, true)).join('') || '<p class="empty">할 일이 없어요</p>'}</div>`}
         </section>
         <section class="section">
-          ${prepHead('apps', '필수 앱')}
-          ${pe.apps ? prepAppForm() : `<div class="panel">${T.apps.map((a) => `
-            <div class="app-row"><span class="app-ic">${esc(a.name.slice(0, 1))}</span>
-              <div><b>${esc(a.name)}${a.role ? `<em>${esc(a.role)}</em>` : ''}</b><p>${esc(a.use)}</p></div></div>`).join('') || '<p class="empty">앱이 없어요</p>'}</div>`}
+          <div class="section-head"><h3>필수 앱</h3><span>클릭 시 앱 다운로드</span></div>
+          <div class="panel">${T.apps.map((a) => {
+            const play = appPlay(a.name);
+            const body = `${appIcon(a.name)}
+              <div class="app-txt"><b>${esc(a.name)}${a.role ? `<em>${esc(a.role)}</em>` : ''}</b><p>${esc(a.use)}</p></div>`;
+            return play
+              ? `<a class="app-row" href="https://play.google.com/store/apps/details?id=${play}" target="_blank" rel="noopener" aria-label="${esc(a.name)} 플레이스토어에서 받기">${body}${ic('chev')}</a>`
+              : `<div class="app-row">${body}</div>`;
+          }).join('') || '<p class="empty">앱이 없어요</p>'}</div>
         </section>
       </div>`;
     if (focusId) document.getElementById(focusId)?.focus();
@@ -1784,6 +1868,19 @@
   }
 
   function renderAddrList(seg) {
+    $('#view').innerHTML = `
+      <div class="page addr-page">
+        <h2>현지어</h2>
+        ${seg}
+        <label class="search">${ic('map')}<input id="q" type="search" placeholder="장소 이름으로 찾기" value="${esc(state.q)}" aria-label="장소 검색"></label>
+        <div id="addr-results"></div>
+      </div>`;
+    renderAddrResults();
+    // 결과만 다시 그려서 입력창을 유지 → 한글 조합 입력이 끊기지 않음
+    $('#q').oninput = (e) => { state.q = e.target.value; renderAddrResults(); };
+  }
+
+  function renderAddrResults() {
     const q = state.q.trim().toLowerCase();
     const groups = T.days.map((d) => {
       const seen = new Set();
@@ -1794,19 +1891,13 @@
       });
       return { d, list: list.filter((p) => !q || (p.ko + p.local + (p.addr || '')).toLowerCase().includes(q)) };
     });
-    $('#view').innerHTML = `
-      <div class="page addr-page">
-        <h2>현지어</h2>
-        ${seg}
-        <label class="search">${ic('map')}<input id="q" type="search" placeholder="장소 이름으로 찾기" value="${esc(state.q)}" aria-label="장소 검색"></label>
-        ${groups.filter((g) => g.list.length).map((g) => `
+    const box = $('#addr-results');
+    if (!box) return;
+    box.innerHTML = groups.filter((g) => g.list.length).map((g) => `
           <section class="section">
             <div class="section-head"><h3>${g.d.n}일차 · ${fmtDate(g.d.date)}</h3><span>${g.list.length}곳</span></div>
             <div class="places">${g.list.map((p) => placeHTML(p)).join('')}</div>
-          </section>`).join('') || '<p class="proto-note">검색 결과가 없어요</p>'}
-      </div>`;
-    const input = $('#q');
-    input.oninput = (e) => { state.q = e.target.value; const pos = e.target.selectionStart; renderAddrList(seg); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+          </section>`).join('') || '<p class="proto-note">검색 결과가 없어요</p>';
   }
 
   // ---------- 바텀시트 ----------
@@ -2303,13 +2394,6 @@
       pe[sec].push(sec === 'apps' ? { name: '', role: '', use: '' } : { id: null, text: '', day: state.day });
       const i = pe[sec].length - 1;
       const y = window.scrollY; renderPrep(sec === 'apps' ? `pf-apps-${i}-name` : `pf-${sec}-${i}`); window.scrollTo(0, y);
-    }
-    else if (d.peMv) {
-      const [sec, i, dir] = d.peMv.split('.'), a = +i, b = a + +dir, list = pe[sec];
-      if (!list || b < 0 || b >= list.length) return;
-      [list[a], list[b]] = [list[b], list[a]];
-      const y = window.scrollY; renderPrep(); window.scrollTo(0, y);
-      document.querySelector(`[data-pe-mv="${sec}.${b}.${dir}"]:not([disabled])`)?.focus();
     }
     else if (d.peDel) {
       const [sec, i] = d.peDel.split('.');
