@@ -488,6 +488,26 @@
 
   /* 현지어 주소 탭 */
   .addr-page .place { background: var(--surface); box-shadow: var(--shadow); padding: 10px 8px 10px 14px; }
+  .tl-km { font-weight: 700; color: var(--ink); }
+  .pill-tabs { display: flex; gap: 6px; }
+  .pill-tabs .daychip { flex: 0 0 auto; padding: 0 16px; font-size: 14px; height: 38px; }
+  .mv { display: flex; flex-direction: column; flex: none; }
+  .mv-btn { width: 30px; height: 22px; display: grid; place-items: center; color: var(--ink-3); border-radius: 6px; }
+  .mv-btn:hover:not(:disabled) { color: var(--ink); background: var(--surface-2); }
+  .mv-btn:disabled { opacity: .3; }
+  .mv-btn .icon { width: 16px; height: 16px; }
+  .ph-list { display: flex; flex-direction: column; gap: 10px; }
+  .ph-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .ph-zh { margin: 0; font-family: var(--font-local); font-size: 19px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+  .ph-ko { margin: 0; font-size: 14px; color: var(--ink-2); }
+  .ph-actions { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .ph-btn { flex: 1; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .ph-btn .icon { width: 17px; height: 17px; }
+  .ph-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .ph-btn.speaking { color: var(--accent); background: var(--accent-soft); }
+  .driver-speak { align-self: stretch; height: 56px; border-radius: 14px; background: var(--accent); color: #FFFFFF; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .driver-speak .icon { width: 22px; height: 22px; }
+  .driver-speak.speaking { background: #FFFFFF; color: var(--accent); }
   .search { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 12px; padding: 0 12px; border: 1px solid var(--line); }
   .search input { flex: 1; border: 0; background: none; font: inherit; color: var(--ink); padding: 12px 0; outline: none; min-width: 0; }
 
@@ -546,7 +566,7 @@
     <button class="tab" role="tab" data-tab="plan" aria-selected="true"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>일정</button>
     <button class="tab" role="tab" data-tab="money" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M3 8V7a2 2 0 0 1 2-2h12v3"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M16 14h2"/></svg>경비</button>
     <button class="tab" role="tab" data-tab="prep" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M9 11l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>준비</button>
-    <button class="tab" role="tab" data-tab="addr" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>현지어 주소</button>
+    <button class="tab" role="tab" data-tab="addr" aria-selected="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>현지어</button>
   </nav>
 </div>
 
@@ -554,13 +574,14 @@
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></section>
 
 <section class="driver" id="driver" role="dialog" aria-modal="true" aria-label="기사님께 보여주기">
-  <div class="driver-top"><span>기사님께 보여주세요</span><button class="driver-close" id="driver-close">닫기</button></div>
+  <div class="driver-top"><span id="driver-hint">기사님께 보여주세요</span><button class="driver-close" id="driver-close">닫기</button></div>
   <div class="driver-body">
-    <div class="driver-say">师傅，请带我去这里 👇</div>
+    <div class="driver-say" id="driver-say">师傅，请带我去这里 👇</div>
     <div class="driver-local" id="driver-local"></div>
     <div class="driver-addr" id="driver-addr"></div>
     <div class="driver-ko" id="driver-ko"></div>
   </div>
+  <button class="driver-speak" id="driver-speak" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>중국어로 말하기</button>
 </section>
 
 <section class="editor" id="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title">
@@ -655,12 +676,12 @@
   //  - 공유 저장소(db)를 쓸 수 있으면: 모두가 같은 변경분을 실시간으로 봄
   //  - 쓸 수 없으면(로그아웃 등): 이 브라우저에만 저장
   const clone = (o) => JSON.parse(JSON.stringify(o));
-  const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps, budget: T.budget || { total: 0, people: [], items: [] } });
+  const ORIG = clone({ days: T.days, tasks: T.tasks, apps: T.apps, budget: T.budget || { total: 0, people: [], items: [] }, phrases: T.phrases || [] });
   const LOCAL_FILE = ['localhost', '127.0.0.1'].includes(location.hostname);
   // GitHub 등에 새 data.js가 올라오면, 이 기기에만 남아 있던 예전 수정분은 비우고 새 파일 기준으로 보여줌
   //  (체크 표시는 새 파일의 체크 + 이 기기의 체크를 합침)
   if (!LOCAL_FILE && T.savedAt && store.get('base', null) !== T.savedAt) {
-    ['edits', 'taskEdits', 'checkEdits', 'apps', 'budget'].forEach((k) => { try { localStorage.removeItem('dbd:' + k); } catch {} });
+    ['edits', 'taskEdits', 'checkEdits', 'apps', 'budget', 'phrases'].forEach((k) => { try { localStorage.removeItem('dbd:' + k); } catch {} });
     state.done = new Set([...(T.done || []), ...store.get('done', [])]);
     store.set('done', [...state.done]);
     store.set('base', T.savedAt);
@@ -670,6 +691,7 @@
   const checkEdits = store.get('checkEdits', {}); // 일차 → 수정한 '이날 확인할 것' 목록
   let appsEdit = store.get('apps', null);          // 수정한 필수 앱 목록
   let budgetEdit = store.get('budget', null);      // 수정한 경비
+  let phrasesEdit = store.get('phrases', null);    // 수정한 중국어 문장
   const newId = (i = 0) => `u${Date.now().toString(36)}${i}`;
   function removeTask(id) {
     delete T.tasks[id];
@@ -689,6 +711,7 @@
     Object.entries(taskEdits).forEach(([id, t]) => { if (t === null) delete T.tasks[id]; else if (t) T.tasks[id] = t; });
     T.apps = Array.isArray(appsEdit) ? clone(appsEdit) : clone(ORIG.apps);
     T.budget = budgetEdit ? clone(budgetEdit) : clone(ORIG.budget);
+    T.phrases = Array.isArray(phrasesEdit) ? clone(phrasesEdit) : clone(ORIG.phrases);
   }
   rebuild();
 
@@ -717,7 +740,7 @@
   // 바뀐 내용을 저장: 이 브라우저 + 공유 저장소(바뀐 문서만)
   function persist() {
     store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits);
-    store.set('apps', appsEdit); store.set('budget', budgetEdit); store.set('done', [...state.done]);
+    store.set('apps', appsEdit); store.set('budget', budgetEdit); store.set('phrases', phrasesEdit); store.set('done', [...state.done]);
     saveDataFile();
     if (!remote.db) return;
     if (remote.readOnly) return warnReadOnly();
@@ -749,6 +772,7 @@
         // 파일에 반영됐으니 원본을 지금 내용으로 바꾸고 변경분은 비움
         ORIG.days = clone(T.days); ORIG.tasks = clone(T.tasks); ORIG.apps = clone(T.apps); ORIG.budget = clone(T.budget);
         budgetEdit = null; store.set('budget', null);
+        ORIG.phrases = clone(T.phrases); phrasesEdit = null; store.set('phrases', null);
         [edits, taskEdits, checkEdits].forEach((o) => Object.keys(o).forEach((k) => delete o[k]));
         appsEdit = null;
         store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits); store.set('apps', null);
@@ -898,7 +922,6 @@
       <div>
         <h1>${esc(T.title)}</h1>
         <div class="hero-date">${fmtDate(T.startDate)} – ${fmtDate(T.endDate)} · ${nights}박 ${T.days.length}일 · ${esc(T.city)}</div>
-        <div class="sync" data-s="${remote.status}">${syncLabel()}</div>
       </div>`;
     $('#live').onclick = () => {
       state.live = !state.live;
@@ -915,8 +938,20 @@
     let h = 0; for (const ch of c.text) h = (h * 31 + ch.codePointAt(0)) >>> 0;
     return `k${n}_${h.toString(36)}`;
   }
+  // 이날 확인할 것 = 이날 확인 목록 + 이날 일정 카드에 연결된 할 일 + 준비 탭에서 이 일차로 정한 할 일 (모두 같은 체크 상태를 공유)
+  function dayCheckItems(day) {
+    const out = [], seen = new Set();
+    const add = (key, text, own) => { if (!key || seen.has(key)) return; seen.add(key); out.push({ key, text, own }); };
+    day.checks.forEach((c) => {
+      if (c.task && !T.tasks[c.task]) return; // 준비 탭에서 지운 할 일
+      add(ckKey(day.n, c), T.tasks[c.task]?.text || c.text, true);
+    });
+    day.blocks.forEach((b) => (b.tasks || []).forEach((id) => { if (T.tasks[id]) add(id, T.tasks[id].text); }));
+    prepIds('trip').forEach((id) => { if (T.tasks[id].day === day.n) add(id, T.tasks[id].text); });
+    return out;
+  }
   function openChecks(day) {
-    return day.checks.filter((c) => !state.done.has(ckKey(day.n, c)));
+    return dayCheckItems(day).filter((x) => !state.done.has(x.key));
   }
 
   function placeHTML(p, opts = {}) {
@@ -1046,6 +1081,22 @@
     }
   }
 
+  // 이동 거리: 앞 일정의 장소 → 다음 일정의 장소 (장소가 없으면 가장 가까운 앞뒤 일정) · 직선거리 × 1.3으로 실제 길 거리를 대략 계산
+  const blockGeo = (b) => { const p = (b?.places || []).find((x) => T.geo[x.local]); return p ? T.geo[p.local] : null; };
+  function legDistance(day, i) {
+    let from = null, to = null;
+    for (let k = i; k >= 0 && !from; k--) from = blockGeo(day.blocks[k]);
+    for (let k = i + 1; k < day.blocks.length && !to; k++) to = blockGeo(day.blocks[k]);
+    if (!from || !to) return '';
+    const R = 6371000, rad = (x) => (x * Math.PI) / 180;
+    const dLat = rad(to[0] - from[0]), dLng = rad(to[1] - from[1]);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(from[0])) * Math.cos(rad(to[0])) * Math.sin(dLng / 2) ** 2;
+    const m = 2 * R * Math.asin(Math.sqrt(h)) * 1.3;
+    if (m < 50) return '';
+    return m < 1000 ? `${Math.max(100, Math.round(m / 100) * 100)}m` : m < 10000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m / 1000)}km`;
+  }
+  const stripKm = (t) => String(t || '').replace(/^\s*약?\s*[\d.,]+\s*(km|m)\s*[:·\-]?\s*/i, '');
+
   function blockHTML(b, i, day, now) {
     const key = `${day.n}-${i}`;
     const status = blockStatus(b, i, day, now);
@@ -1062,7 +1113,12 @@
       ${b.transitNext ? `
         <div class="tl-transit">
           <div class="tl-rail"><span class="tl-tic">${ic(b.transitNext.mode === 'taxi' ? 'taxi' : 'walk', 'icon')}</span></div>
-          <span class="tl-ttext">${esc(b.transitNext.text)}</span>
+          <span class="tl-ttext">${(() => {
+            // 직접 적어 둔 거리(예: '2km:')가 있으면 그 값을, 없으면 지도 좌표로 계산한 거리를 앞에 표시
+            const t = b.transitNext.text, rest = stripKm(t);
+            const km = rest !== t ? t.slice(0, t.length - rest.length).replace(/[\s:·\-]+$/, '').trim() : legDistance(day, i);
+            return km ? `<b class="tl-km">${esc(km)}</b> · ${esc(rest)}` : esc(t);
+          })()}</span>
         </div>` : '<div class="tl-gap"></div>'}`;
   }
 
@@ -1216,9 +1272,13 @@
   // ---------- 준비 탭 ----------
   // 섹션별 수정 모드: 수정 → 입력폼, 완료 → 반영 후 목록
   const pe = { before: null, trip: null, apps: null };
+  // 순서: 직접 바꾼 순서(o)가 있으면 그대로, 없으면 여행 중 할 일은 일차 순
   const prepIds = (when) => {
     const ids = Object.keys(T.tasks).filter((id) => T.tasks[id].when === when);
-    return when === 'trip' ? ids.sort((a, b) => (T.tasks[a].day || 0) - (T.tasks[b].day || 0)) : ids;
+    const base = new Map(ids.map((id, i) => [id, i]));
+    const ord = (id) => T.tasks[id].o ?? (when === 'trip' ? (T.tasks[id].day || 0) * 1000 + base.get(id) : 1e6 + base.get(id));
+    const hasO = ids.some((id) => T.tasks[id].o != null);
+    return ids.sort((a, b) => (hasO ? ord(a) - ord(b) : when === 'trip' ? (T.tasks[a].day || 0) - (T.tasks[b].day || 0) || base.get(a) - base.get(b) : base.get(a) - base.get(b)));
   };
 
   function startPrepEdit(sec) {
@@ -1234,20 +1294,29 @@
       persist();
     } else {
       const kept = new Set();
+      let o = 0;
       rows.forEach((r, i) => {
         const text = r.text.trim();
         if (!text) return;
         const id = r.id || newId(i);
         const prev = T.tasks[id];
-        const next = { ...(prev || { when: sec }), text };
+        const next = { ...(prev || { when: sec }), text, o: o++ }; // 목록 순서를 그대로 저장
         if (sec === 'trip') next.day = +r.day;
-        if (!prev || prev.text !== next.text || prev.day !== next.day) { T.tasks[id] = next; taskEdits[id] = next; }
+        if (!prev || prev.text !== next.text || prev.day !== next.day || prev.o !== next.o) { T.tasks[id] = next; taskEdits[id] = next; }
         kept.add(id);
       });
       prepIds(sec).filter((id) => !kept.has(id)).forEach(removeTask);
       persist();
     }
     pe[sec] = null;
+  }
+
+  // 순서 바꾸기 버튼 (위로/아래로)
+  function moveBtns(sec, i, n) {
+    return `<div class="mv">
+      <button class="mv-btn" data-pe-mv="${sec}.${i}.-1" ${i === 0 ? 'disabled' : ''} aria-label="위로 올리기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="mv-btn" data-pe-mv="${sec}.${i}.1" ${i === n - 1 ? 'disabled' : ''} aria-label="아래로 내리기"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>`;
   }
 
   function prepHead(sec, title) {
@@ -1263,6 +1332,7 @@
           <div class="erow">
             ${sec === 'trip' ? `<select class="inp" id="pf-${sec}-${i}-day" data-pf="${sec}.${i}.day" aria-label="일차">${days.map((n) => `<option value="${n}" ${+r.day === n ? 'selected' : ''}>${n}일차</option>`).join('')}</select>` : ''}
             <input class="inp" id="pf-${sec}-${i}" data-pf="${sec}.${i}.text" value="${esc(r.text)}" placeholder="할 일을 입력하세요" aria-label="할 일 ${i + 1}">
+            ${moveBtns(sec, i, pe[sec].length)}
             <button class="ed-del" data-pe-del="${sec}.${i}" aria-label="할 일 ${i + 1} 삭제">${ic('trash')}</button>
           </div>`).join('')}
       </div>
@@ -1281,6 +1351,7 @@
               </div>
               <input class="inp" id="pf-apps-${i}-use" data-pf="apps.${i}.use" value="${esc(a.use)}" placeholder="이번 여행에서 쓰는 방법" aria-label="활용 방법">
             </div>
+            ${moveBtns('apps', i, pe.apps.length)}
             <button class="ed-del" data-pe-del="apps.${i}" aria-label="${esc(a.name || '앱')} 삭제">${ic('trash')}</button>
           </div>`).join('')}
       </div>
@@ -1293,7 +1364,7 @@
     const pct = ids.length ? Math.round((doneCount / ids.length) * 100) : 0;
     $('#view').innerHTML = `
       <div class="page">
-        <div><h2>여행 준비</h2><div class="sync" data-s="${remote.status}">${syncLabel()}</div></div>
+        <h2>여행 준비</h2>
         <div class="progress">
           <div class="progress-top"><span>할 일 <b>${doneCount}</b> / ${ids.length}</span><em>${pct}%</em></div>
           <div class="bar"><i style="width:${pct}%"></i></div>
@@ -1480,7 +1551,7 @@
     const editTotal = be.total !== null;
     $('#view').innerHTML = `
       <div class="page money">
-        <div><h2>여행 경비</h2><div class="sync" data-s="${remote.status}">${syncLabel()}</div></div>
+        <h2>여행 경비</h2>
         ${fxHTML()}
         <section class="msum">
           <div class="msum-main"><span>${over ? '예산 초과' : '남은 예산'}</span><b class="${over ? 'over' : ''}">${over ? '-' : ''}${won(Math.abs(s.left))}</b></div>
@@ -1530,6 +1601,12 @@
     row[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   });
   // 금액 칸은 입력을 마치면 1,000 단위 쉼표로 정리
+  $('#view').addEventListener('input', (e) => {
+    const p = e.target.dataset.phf;
+    if (!p || !phEdit) return;
+    const [i, k] = p.split('.');
+    if (phEdit[+i]) phEdit[+i][k] = e.target.value;
+  });
   $('#view').addEventListener('focusout', (e) => {
     if (e.target.matches?.('.amt, .amt-lg') && e.target.value) e.target.value = toNum(e.target.value).toLocaleString('ko-KR');
   });
@@ -1545,7 +1622,8 @@
 
   function drawChecksSheet(focusIdx) {
     const day = T.days.find((d) => d.n === cs.n);
-    const left = openChecks(day).length;
+    const items = dayCheckItems(day);
+    const left = items.filter((x) => !state.done.has(x.key)).length;
     const body = cs.editing ? `
       <div class="elist">
         ${cs.draft.map((c, i) => `
@@ -1555,46 +1633,46 @@
           </div>`).join('')}
       </div>
       <button class="ed-add" data-ck-add>${ic('plus')} 항목 추가</button>`
-      : day.checks.length ? `
+      : items.length ? `
       <div class="clist">
-        ${day.checks.map((c) => { const k = ckKey(cs.n, c); return `
+        ${items.map(({ key: k, text }) => `
           <button class="citem" role="checkbox" aria-checked="${state.done.has(k)}" data-ck-task="${k}">
-            <span class="box">${state.done.has(k) ? ic('check') : ''}</span><p>${esc(c.text)}</p>
-          </button>`; }).join('')}
+            <span class="box">${state.done.has(k) ? ic('check') : ''}</span><p>${esc(text)}</p>
+          </button>`).join('')}
       </div>` : '<p class="empty">확인할 항목이 없어요. 수정을 눌러 추가해 보세요.</p>';
     $('#sheet').innerHTML = `
       <div class="grip"></div>
       <div class="sh-head">
         <div><h4 id="sheet-title">${cs.n}일차 확인할 것</h4>
-          <span class="sh-sub">${cs.editing ? '고칠 내용을 입력하고 완료를 눌러 주세요' : left ? `${left}개 남았어요` : day.checks.length ? '모두 확인했어요' : ''}</span></div>
+          <span class="sh-sub">${cs.editing ? '고칠 내용을 입력하고 완료를 눌러 주세요' : left ? `${left}개 남았어요` : items.length ? '모두 확인했어요' : ''}</span></div>
         <button class="text-btn ${cs.editing ? 'done' : ''}" data-ck-toggle>${cs.editing ? '완료' : '수정'}</button>
       </div>
       ${body}`;
     if (focusIdx != null) document.getElementById(`ck-${focusIdx}`)?.focus();
   }
 
+  // 확인할 것 수정 → 모든 항목이 할 일과 연결되어 준비 탭·일정 카드에도 똑같이 반영됨
   function commitChecks() {
     const day = T.days.find((d) => d.n === cs.n);
-    const before = day.checks.map((c) => c.task).filter(Boolean);
+    const before = dayCheckItems(day).map((x) => x.key);
     const list = [];
     cs.draft.forEach((c, i) => {
       const text = c.text.trim();
       if (!text) return;
-      const item = { ...c, text };
-      delete item.isNew;
-      if (c.isNew) { // 새 항목은 체크할 수 있는 할 일로 만들고 준비 탭에도 추가
-        const id = newId(i);
+      let id = c.task;
+      if (!id || !T.tasks[id]) { // 새 항목(또는 할 일과 연결 안 된 항목)은 이 일차의 여행 중 할 일로 만듦
+        id = newId(i);
         T.tasks[id] = { text, when: 'trip', day: cs.n };
         taskEdits[id] = T.tasks[id];
-        item.task = id; item.level = 'warn';
-      } else if (c.task?.startsWith('u') && T.tasks[c.task]) {
-        T.tasks[c.task] = { ...T.tasks[c.task], text };
-        taskEdits[c.task] = T.tasks[c.task];
+        if (c.task && state.done.has(c.task)) { state.done.delete(c.task); state.done.add(id); }
+      } else if (T.tasks[id].text !== text) {
+        T.tasks[id] = { ...T.tasks[id], text };
+        taskEdits[id] = T.tasks[id];
       }
-      list.push(item);
+      list.push({ text, task: id, level: c.level || 'info' });
     });
-    // 이 목록에서 지운 항목 중 여기서 만든 할 일은 함께 삭제
-    before.filter((id) => id.startsWith('u') && !list.some((c) => c.task === id)).forEach(removeTask);
+    // 이 목록에서 지운 항목은 연결된 할 일도 함께 삭제 (준비 탭·일정 카드에서도 빠짐)
+    before.filter((id) => !list.some((c) => c.task === id)).forEach((id) => { if (T.tasks[id]) removeTask(id); else state.done.delete(id); });
     day.checks = list;
     checkEdits[cs.n] = list;
     persist();
@@ -1614,7 +1692,7 @@
     const d = el.dataset;
     if ('ckToggle' in d) {
       if (cs.editing) { commitChecks(); drawChecksSheet(); refreshBehind(); toast('확인할 것을 수정했어요'); }
-      else { cs.editing = true; cs.draft = clone(T.days.find((x) => x.n === cs.n).checks); drawChecksSheet(cs.draft.length ? null : undefined); }
+      else { cs.editing = true; cs.draft = dayCheckItems(T.days.find((x) => x.n === cs.n)).map((x) => ({ task: x.key, text: x.text })); drawChecksSheet(cs.draft.length ? null : undefined); }
     }
     else if ('ckAdd' in d) { cs.draft.push({ text: '', isNew: true }); drawChecksSheet(cs.draft.length - 1); }
     else if (d.ckDel != null) { cs.draft.splice(+d.ckDel, 1); drawChecksSheet(); }
@@ -1626,7 +1704,86 @@
   });
 
   // ---------- 현지어 주소 탭 ----------
-  function renderAddr() {
+  // ---------- 현지어 탭: 중국어 한마디 + 주소 모음 ----------
+  let phEdit = null; // 문장 수정 중인 목록
+  const SPEAK_IC = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  const COPY_IC = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  const SHOW_IC = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>';
+
+  // 중국어로 읽어 주기 (기기에 있는 중국어 음성 사용)
+  let speakingBtn = null;
+  function speakZh(text, btn) {
+    const ss = window.speechSynthesis;
+    if (!ss || !window.SpeechSynthesisUtterance) { toast('이 브라우저는 말하기를 지원하지 않아요'); return; }
+    const wasSame = speakingBtn === btn && ss.speaking;
+    ss.cancel();
+    speakingBtn?.classList.remove('speaking');
+    speakingBtn = null;
+    if (wasSame) return; // 같은 버튼을 다시 누르면 멈춤
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN'; u.rate = 0.85;
+    const v = ss.getVoices().find((x) => /^zh[-_]CN/i.test(x.lang)) || ss.getVoices().find((x) => /^zh/i.test(x.lang));
+    if (v) u.voice = v;
+    const done = () => { btn?.classList.remove('speaking'); if (speakingBtn === btn) speakingBtn = null; };
+    u.onend = done; u.onerror = done;
+    if (btn) { btn.classList.add('speaking'); speakingBtn = btn; }
+    ss.speak(u);
+  }
+  window.speechSynthesis?.getVoices(); // 음성 목록 미리 불러오기
+
+  function phraseCard(p) {
+    const show = esc(JSON.stringify({ ko: p.ko, local: p.zh, phrase: true }));
+    return `
+      <div class="ph-card">
+        <p class="ph-zh" lang="zh-CN">${esc(p.zh)}</p>
+        <p class="ph-ko">${esc(p.ko)}</p>
+        <div class="ph-actions">
+          <button class="ph-btn" data-copy="${esc(p.zh)}">${COPY_IC}복사</button>
+          <button class="ph-btn" data-say="${esc(p.zh)}">${SPEAK_IC}말하기</button>
+          <button class="ph-btn" data-show="${show}">${SHOW_IC}보여주기</button>
+        </div>
+      </div>`;
+  }
+  function phraseForm() {
+    return `
+      <div class="elist">
+        ${phEdit.map((r, i) => `
+          <div class="erow led-edit">
+            <div class="erow-stack">
+              <input class="inp local" id="phf-${i}" data-phf="${i}.zh" value="${esc(r.zh)}" placeholder="중국어 (예: 多少钱？)" lang="zh-CN" aria-label="중국어">
+              <input class="inp" data-phf="${i}.ko" value="${esc(r.ko)}" placeholder="한국어 뜻 (예: 얼마예요?)" aria-label="한국어 뜻">
+            </div>
+            <button class="ed-del" data-ph-del="${i}" aria-label="문장 ${i + 1} 삭제">${ic('trash')}</button>
+          </div>`).join('')}
+      </div>
+      <button class="ed-add" data-ph-add>${ic('plus')} 문장 추가</button>`;
+  }
+
+  function renderAddr(focusId) {
+    const view = state.addrView || 'phrase';
+    const seg = `
+      <div class="pill-tabs" role="tablist" aria-label="현지어 보기">
+        <button class="daychip" role="tab" data-av="phrase" aria-selected="${view === 'phrase'}">중국어 한마디</button>
+        <button class="daychip" role="tab" data-av="addr" aria-selected="${view === 'addr'}">주소 모음</button>
+      </div>`;
+    if (view === 'phrase') {
+      $('#view').innerHTML = `
+        <div class="page addr-page">
+          <h2>현지어</h2>
+          ${seg}
+          <section class="section">
+            <div class="section-head"><h3>중국어 한마디 <span class="h-sub">${T.phrases.length}개</span></h3>
+              <button class="text-btn ${phEdit ? 'done' : ''}" data-ph>${phEdit ? '완료' : '수정'}</button></div>
+            ${phEdit ? phraseForm() : `<div class="ph-list">${T.phrases.map(phraseCard).join('') || '<p class="empty">문장이 없어요. 수정을 눌러 추가해 보세요.</p>'}</div>`}
+          </section>
+        </div>`;
+      if (focusId) document.getElementById(focusId)?.focus();
+      return;
+    }
+    renderAddrList(seg);
+  }
+
+  function renderAddrList(seg) {
     const q = state.q.trim().toLowerCase();
     const groups = T.days.map((d) => {
       const seen = new Set();
@@ -1639,7 +1796,8 @@
     });
     $('#view').innerHTML = `
       <div class="page addr-page">
-        <h2>현지어 주소 모음</h2>
+        <h2>현지어</h2>
+        ${seg}
         <label class="search">${ic('map')}<input id="q" type="search" placeholder="장소 이름으로 찾기" value="${esc(state.q)}" aria-label="장소 검색"></label>
         ${groups.filter((g) => g.list.length).map((g) => `
           <section class="section">
@@ -1648,7 +1806,7 @@
           </section>`).join('') || '<p class="proto-note">검색 결과가 없어요</p>'}
       </div>`;
     const input = $('#q');
-    input.oninput = (e) => { state.q = e.target.value; const pos = e.target.selectionStart; renderAddr(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
+    input.oninput = (e) => { state.q = e.target.value; const pos = e.target.selectionStart; renderAddrList(seg); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); };
   }
 
   // ---------- 바텀시트 ----------
@@ -1663,9 +1821,14 @@
   }
 
   function openDriver(p) {
+    $('#driver-hint').textContent = p.phrase ? '이 화면을 보여주세요' : '기사님께 보여주세요';
+    $('#driver-say').hidden = !!p.phrase;
     $('#driver-local').textContent = p.local;
     $('#driver-addr').textContent = p.addr || '';
     $('#driver-ko').textContent = p.ko;
+    const sp = $('#driver-speak');
+    sp.hidden = !p.phrase;
+    sp.onclick = () => speakZh(p.local, sp);
     $('#driver').classList.add('open');
   }
 
@@ -2058,7 +2221,7 @@
 
   function bannerText(day) {
     const left = openChecks(day).length;
-    return left ? `<em>${left}개</em>` : day.checks.length ? '완료' : '추가하기';
+    return left ? `<em>${left}개</em>` : dayCheckItems(day).length ? '완료' : '추가하기';
   }
   function syncTaskUI(id) {
     const on = state.done.has(id);
@@ -2093,12 +2256,23 @@
 
   document.addEventListener('click', (e) => {
     if (e.target.closest('#editor, #flight, #quick')) return;
-    const el = e.target.closest('[data-tab],[data-block],[data-flight],[data-day],[data-goday],[data-copy],[data-show],[data-task],[data-edit],[data-checks],[data-pe],[data-pe-add],[data-pe-del],[data-be],[data-be-add],[data-be-del],[data-mo],[data-fx-reload],[data-qa]');
+    const el = e.target.closest('[data-tab],[data-block],[data-flight],[data-day],[data-goday],[data-copy],[data-show],[data-task],[data-edit],[data-checks],[data-pe],[data-pe-add],[data-pe-del],[data-pe-mv],[data-be],[data-be-add],[data-be-del],[data-mo],[data-fx-reload],[data-qa],[data-say],[data-av],[data-ph],[data-ph-add],[data-ph-del]');
     if (!el) return;
     const d = el.dataset;
+    const keepY = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
+    if (d.say) return speakZh(d.say, el);
+    if (d.av) { state.addrView = d.av; return renderAddr(); }
+    if ('ph' in d) {
+      if (phEdit) {
+        T.phrases = phEdit.map((r) => ({ zh: (r.zh || '').trim(), ko: (r.ko || '').trim() })).filter((r) => r.zh);
+        phrasesEdit = clone(T.phrases); phEdit = null; persist(); toast('저장했어요');
+      } else phEdit = T.phrases.map((r) => ({ ...r }));
+      return keepY(() => renderAddr());
+    }
+    if ('phAdd' in d) { phEdit.push({ zh: '', ko: '' }); return keepY(() => renderAddr(`phf-${phEdit.length - 1}`)); }
+    if (d.phDel) { phEdit.splice(+d.phDel, 1); return keepY(() => renderAddr()); }
     if (d.qa) return openQuick(d.qa);
     if ('fxReload' in d) return loadFx(true);
-    const keepY = (fn) => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
     if (d.mo) { moneyOpen[d.mo] = !moneyOpen[d.mo]; return keepY(() => renderMoney()); }
     if (d.be) {
       const sec = d.be, on = sec === 'total' ? be.total !== null : !!be[sec];
@@ -2130,6 +2304,13 @@
       const i = pe[sec].length - 1;
       const y = window.scrollY; renderPrep(sec === 'apps' ? `pf-apps-${i}-name` : `pf-${sec}-${i}`); window.scrollTo(0, y);
     }
+    else if (d.peMv) {
+      const [sec, i, dir] = d.peMv.split('.'), a = +i, b = a + +dir, list = pe[sec];
+      if (!list || b < 0 || b >= list.length) return;
+      [list[a], list[b]] = [list[b], list[a]];
+      const y = window.scrollY; renderPrep(); window.scrollTo(0, y);
+      document.querySelector(`[data-pe-mv="${sec}.${b}.${dir}"]:not([disabled])`)?.focus();
+    }
     else if (d.peDel) {
       const [sec, i] = d.peDel.split('.');
       pe[sec].splice(+i, 1);
@@ -2149,7 +2330,7 @@
     else if (d.more) { state.open.has(d.more) ? state.open.delete(d.more) : state.open.add(d.more); const y = window.scrollY; renderPlan(); window.scrollTo(0, y); }
   });
   $('#scrim').onclick = closeSheet;
-  $('#driver-close').onclick = () => $('#driver').classList.remove('open');
+  $('#driver-close').onclick = () => { window.speechSynthesis?.cancel(); $('#driver').classList.remove('open'); };
   $('#fl-close').innerHTML = ic('back');
   $('#fl-close').onclick = closeFlight;
   document.addEventListener('keydown', (e) => {
@@ -2163,7 +2344,7 @@
   render();
   connectRemote();
   // PC 미리보기를 열었을 때 아직 파일에 안 들어간 수정분이 있으면 바로 저장
-  if (LOCAL_FILE && (Object.keys(edits).length || Object.keys(taskEdits).length || Object.keys(checkEdits).length || Array.isArray(appsEdit) || budgetEdit)) saveDataFile();
+  if (LOCAL_FILE && (Object.keys(edits).length || Object.keys(taskEdits).length || Object.keys(checkEdits).length || Array.isArray(appsEdit) || budgetEdit || Array.isArray(phrasesEdit))) saveDataFile();
 })();
 </script>
 </body>
