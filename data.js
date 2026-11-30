@@ -146,7 +146,7 @@ window.TRIP = {
       "o": 6
     },
     "k3_1rugjc2": {
-      "text": "[다종디엔핑 앱] 예상하이 사전 예약",
+      "text": "[다종디엔핑 앱] 낮 1시 예약 완료",
       "when": "trip",
       "day": 3,
       "o": 7
@@ -163,11 +163,15 @@ window.TRIP = {
       "day": 4,
       "o": 9
     },
-    "umx2uonq71": {
+    "umx2yo1e10": {
       "when": "trip",
       "day": 1,
-      "text": "[알리페이 앱] 헌지우이치엔 원격 줄서기(取号)",
-      "o": 10
+      "text": "[알리페이 앱] 헌지우이치엔 원격 줄서기(取号)"
+    },
+    "umx2yp1h70": {
+      "when": "trip",
+      "day": 2,
+      "text": "[알리페이 앱] 숙소와 가까운 지점으로 주문"
     }
   },
   "days": [
@@ -178,18 +182,13 @@ window.TRIP = {
       "badges": [],
       "checks": [
         {
-          "text": "체크인 할 때 카운터에 배달 어플켜서 중국 현지주소 물어보기",
+          "text": "[체크인] 카운터에 배달 어플켜서 중국 현지주소 물어보기",
           "task": "umx2mfwa80",
           "level": "info"
         },
         {
-          "text": "사용 당일에 현장에서 티켓 교환 - 17:00 이후 십육포 부두 2번 선착장",
+          "text": "[유람선] 사용 당일에 현장에서 티켓 교환 - 17:00 이후 십육포 부두 2번 선착장",
           "task": "umwyd20uy1",
-          "level": "info"
-        },
-        {
-          "text": "[알리페이] 헌지우이치엔 원격 줄서기(取号)",
-          "task": "umx2uonq71",
           "level": "info"
         }
       ],
@@ -244,8 +243,7 @@ window.TRIP = {
             "text": "디디 택시 약 40~50분"
           },
           "tasks": [
-            "umx2mfwa80",
-            "umx2t2i3q1"
+            "umx2mfwa80"
           ]
         },
         {
@@ -323,7 +321,10 @@ window.TRIP = {
           "transitNext": {
             "mode": "walk",
             "text": "강변 도보 15~20분 · 추우면 디디 택시"
-          }
+          },
+          "tasks": [
+            "umx2yo1e10"
+          ]
         },
         {
           "start": "18:30",
@@ -349,8 +350,7 @@ window.TRIP = {
             "입장 : 티켓,신분증 제시"
           ],
           "tasks": [
-            "umwyd20uy1",
-            "umx2uonq71"
+            "umwyd20uy1"
           ],
           "transitNext": {
             "mode": "taxi",
@@ -539,8 +539,7 @@ window.TRIP = {
           },
           "notes": [
             "택시 타는 곳: Y18 위싱 스타 파크 서쪽 3번 게이트 (숙소 방향)",
-            "택시 타면서 주문하면 도착할 때쯤 배달 도착",
-            "알리페이 안에서 숙소와 가까운 지점으로 주문"
+            "택시 타면서 주문하면 도착할 때쯤 배달 도착"
           ],
           "alternatives": [
             {
@@ -561,6 +560,9 @@ window.TRIP = {
               "local": "杨枝甘露",
               "note": "인기 있는 망고 디저트 먹어 보기"
             }
+          ],
+          "tasks": [
+            "umx2yp1h70"
           ]
         }
       ]
@@ -574,29 +576,34 @@ window.TRIP = {
       ],
       "checks": [
         {
-          "level": "info",
-          "text": "실물 여권 챙기기 (임시정부 유적지 입장)",
-          "task": "k3_tg9t10"
+          "text": "[임시정부유적지입장] 실물 여권 챙기기",
+          "task": "k3_tg9t10",
+          "level": "info"
         },
         {
-          "level": "info",
           "text": "임시정부 점심 휴관 11:30~13:30",
-          "task": "k3_8mpeap"
+          "task": "k3_8mpeap",
+          "level": "info"
         },
         {
-          "level": "warn",
-          "text": "예상하이 다종디엔핑 사전 예약",
-          "task": "k3_1rugjc2"
+          "text": "[다종디엔핑 앱] 낮 1시 예약 완료",
+          "task": "k3_1rugjc2",
+          "level": "info"
         },
         {
-          "level": "info",
           "text": "예원 정원 마지막 입장 16:00 · 16:30 폐장",
-          "task": "k3_so72z"
+          "task": "k3_so72z",
+          "level": "info"
         },
         {
-          "level": "warn",
-          "text": "티엔즈팡에서 칭즈 핸드크림 구매 (선물용 수량 체크)",
-          "task": "t4"
+          "text": "[칭즈] 핸드크림 구매 (선물용 수량 미리 체크)",
+          "task": "t4",
+          "level": "info"
+        },
+        {
+          "text": "[칭즈] 핸드크림 무료 각인 및 선물 포장",
+          "task": "umwymob4c0",
+          "level": "info"
         }
       ],
       "blocks": [
@@ -655,11 +662,11 @@ window.TRIP = {
           "start": "12:30",
           "end": "14:00",
           "title": "점심 · 예상하이",
-          "sub": "미슐랭 · 상하이 요리(본방차이)",
+          "sub": "낮 1시 예약 완료 / 미슐랭",
           "tags": [
             "food",
-            "reserve",
-            "meal"
+            "meal",
+            "booked"
           ],
           "places": [
             {
@@ -675,7 +682,8 @@ window.TRIP = {
           "transitNext": {
             "mode": "taxi",
             "text": "디디 택시 약 10분"
-          }
+          },
+          "tasks": []
         },
         {
           "start": "14:30",
@@ -887,9 +895,7 @@ window.TRIP = {
             "출발 3시간 전까지 공항 도착",
             "공항에서 점심식사"
           ],
-          "tasks": [
-            "c9"
-          ]
+          "tasks": []
         }
       ]
     }
@@ -1108,7 +1114,7 @@ window.TRIP = {
   "done": [
     "c7"
   ],
-  "savedAt": "2026-11-30T06:39:25.002Z",
+  "savedAt": "2026-11-30T07:48:17.123Z",
   "phrases": [
     {
       "zh": "我不会说中文",
