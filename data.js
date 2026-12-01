@@ -426,7 +426,7 @@ window.TRIP = {
         {
           "start": "08:00",
           "end": "",
-          "title": "숙소 9시 출발",
+          "title": "숙소 출발",
           "tags": [
             "stay",
             "depart"
@@ -448,18 +448,18 @@ window.TRIP = {
           "transitNext": {
             "mode": "taxi",
             "text": "지하철 70분 / 디디 택시 약 50분"
-          }
+          },
+          "sub": "대중교통 이용 시 8시30분 or 택시 이용 시 9시 출발"
         },
         {
           "start": "09:00",
           "end": "17:00",
-          "title": "상하이 디즈니랜드",
+          "title": "상하이 디즈니랜드 · 10시 입장",
           "tags": [
             "sight",
-            "indoor",
-            "cold",
             "booked",
-            "passport"
+            "passport",
+            "arrive"
           ],
           "places": [
             {
@@ -469,11 +469,11 @@ window.TRIP = {
             }
           ],
           "notes": [
-            "필수: 주토피아 핫 퍼슈트 · 트론 · 캐리비안의 해적",
             "핫팩, 덥고 춥고 할 수 있으니까 옷 겹겹이 입기",
-            "입장권에 30위안 식음료 할인 쿠폰 1장 포함됨 : 상하이 디즈니랜드 공식 앱에 입장권 QR 스캔 후 사용가능"
+            "입장권에 30위안 식음료 할인 쿠폰 1장 포함됨 : 상하이 디즈니랜드 공식 앱에 입장권 QR 스캔 후 사용가능",
+            "디즈니 타운 재입장 가능"
           ],
-          "sub": "10시 입장 / 신분증 제시 후 바로 입장",
+          "sub": "신분증 제시 후 바로 입장",
           "tasks": [
             "umwyn59fo0"
           ]
@@ -481,35 +481,55 @@ window.TRIP = {
         {
           "start": "오후",
           "end": "",
-          "title": "크리스마스 시즌 캐릭터 퍼레이드",
+          "title": "핵심 어트랙션 & 점심",
           "tags": [
-            "cold",
             "sight",
-            "meal"
+            "meal",
+            "cold"
           ],
-          "sub": "오후 1시~3시경 / 저녁 6시 15분경  2회 진행",
+          "sub": "10:00 ~ 13:30",
           "notes": [
-            "내부 돌아다니면서 내부 레스토랑 가기"
+            "Zootopia: Hot Pursuit : 입장 후 가장 먼저 주토피아 구역으로 이동해 굿즈 숍과 포토존을 구경",
+            "Seven Dwarfs Mine Train : 주토피아 바로 옆이므로 대기 시간이 50분 이내라면 이어서 탑승하고, 길다면 오후로 미루기",
+            "Pinocchio Village Kitchen : 12시 피크타임을 피해 12시 30분 이후에 느긋하게 점심식사",
+            "The Many Adventures of Winnie the Pooh : 대기가 20분 이내일 때만 가볍게 탑승"
+          ]
+        },
+        {
+          "start": "13:30",
+          "end": "",
+          "title": "낮 퍼레이드 & 오후 테마 구역",
+          "tags": [
+            "sight",
+            "indoor"
+          ],
+          "sub": "13:30 ~ 17:30",
+          "notes": [
+            "Mickey's Storybook Express : 낮 3:45 시작, 퍼레이드 시작 20분 전쯤 판타지랜드~성 앞 동선에 자리 잡고 관람",
+            "Pirates of the Caribbean & Eye of the Storm : 트레저 코브 구역으로 넘어가 실내 어트랙션인 캐리비안의 해적을 타고, 바로 옆에서 잭 스패로우 스턴트 (4:30/5:10) 공연 관람",
+            "Soaring Over the Horizon : 어드벤처 아일로 이동해 탑승",
+            "중간에 배고프면 간식 🌭"
           ]
         },
         {
           "start": "17:30",
           "end": "20:30",
-          "title": "캐슬 프로젝션 맵핑 & 불꽃놀이",
+          "title": "TRON & 야간 하이라이트",
           "tags": [
-            "cold",
-            "view"
+            "sight",
+            "view",
+            "cold"
           ],
           "notes": [
-            "디즈니 타운 재입장 가능",
-            "실내에서 기다리다 시작 1시간 전에 캐슬 앞으로 이동"
+            "Voyage to the Crystal Grotto : 조명이 켜지는 저녁 시간에 타면 불빛이 반사되는 호수와 성의 야경을 보트 위에서 감상 가능",
+            "TRON Lightcycle Power Run : 불꽃놀이 시작 1시간~1시간 30분 전쯤 투모로우랜드로 이동하세요. 사람들이 성 앞으로 자리를 잡으러 가는 시간대라 트론 대기가 크게 줄음",
+            "ILLUMINATE! & Magic Together : 두 쇼 모두 메인 성(인챈티드 스토리북 캐슬) 앞에서 연달아 진행 - 밤 8:30 ~ 9:30"
           ],
           "transitNext": {
             "mode": "taxi",
             "text": "디디 택시 약 50분"
           },
-          "sub": "야간 불꽃놀이: 밤 8:30 ~ 9:30",
-          "places": []
+          "sub": "야간 불꽃놀이: 밤 8:30 ~ 9:30"
         },
         {
           "start": "21:00",
@@ -661,8 +681,8 @@ window.TRIP = {
         {
           "start": "12:30",
           "end": "14:00",
-          "title": "점심 · 예상하이",
-          "sub": "낮 1시 예약 완료 / 미슐랭",
+          "title": "예상하이 · 낮 1시 예약",
+          "sub": "미슐랭",
           "tags": [
             "food",
             "meal",
@@ -682,8 +702,7 @@ window.TRIP = {
           "transitNext": {
             "mode": "taxi",
             "text": "디디 택시 약 10분"
-          },
-          "tasks": []
+          }
         },
         {
           "start": "14:30",
@@ -1114,7 +1133,7 @@ window.TRIP = {
   "done": [
     "c7"
   ],
-  "savedAt": "2026-12-01T07:33:30.513Z",
+  "savedAt": "2026-12-01T08:12:07.670Z",
   "phrases": [
     {
       "zh": "我不会说中文",
