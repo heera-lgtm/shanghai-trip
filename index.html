@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <title>우리의 상하이 여행</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열림 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F0090B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="상하이 여행">
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
