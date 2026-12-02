@@ -6,14 +6,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열림 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F0090B">
+<meta name="theme-color" content="#FFE2E1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="상하이 여행">
 <link rel="apple-touch-icon" href="icons/app-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// 상태바 색을 화면 맨 위 색과 맞춰서 투명해 보이게 함 (밝은 색이라 아이콘·글자는 검정)
+(() => {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const pick = () => {
+    const open = (id) => document.getElementById(id)?.classList.contains('open');
+    if (open('driver')) return '#111111';
+    if (open('editor') || open('quick')) return '#FFFFFF';
+    return scrollY < 8 ? '#FFE2E1' : '#F9F9F9';
+  };
+  let raf = 0;
+  const sync = () => { raf = 0; const c = pick(); if (meta.content !== c) meta.content = c; };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('DOMContentLoaded', () => {
+    new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    sync();
+  });
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -106,6 +126,7 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
+  html { background: var(--surface); } /* 하단 홈 인디케이터(제스처 바) 뒤는 흰색 */
   body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; word-break: keep-all; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .app { max-width: 440px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
