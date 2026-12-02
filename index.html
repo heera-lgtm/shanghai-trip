@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열림 -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FFE2E1">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,21 +15,19 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-// 상태바 색을 화면 맨 위 색과 맞춰서 투명해 보이게 함 (밝은 색이라 아이콘·글자는 검정)
+// 안드로이드 앱은 상태바와 하단 제스처 영역을 같은 테마 색으로 칠함 → 흰색 고정 (아이콘·글자 검정)
+// 기사님께 보여주기(검은 화면)일 때만 검정
 (() => {
   const meta = document.querySelector('meta[name="theme-color"]');
-  const pick = () => {
-    const open = (id) => document.getElementById(id)?.classList.contains('open');
-    if (open('driver')) return '#111111';
-    if (open('editor') || open('quick')) return '#FFFFFF';
-    return scrollY < 8 ? '#FFE2E1' : '#F9F9F9';
-  };
   let raf = 0;
-  const sync = () => { raf = 0; const c = pick(); if (meta.content !== c) meta.content = c; };
-  const queue = () => { if (!raf) raf = requestAnimationFrame(sync); };
-  addEventListener('scroll', queue, { passive: true });
+  const sync = () => {
+    raf = 0;
+    const c = document.getElementById('driver')?.classList.contains('open') ? '#111111' : '#FFFFFF';
+    if (meta.content !== c) meta.content = c;
+  };
   addEventListener('DOMContentLoaded', () => {
-    new MutationObserver(queue).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(sync); })
+      .observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
     sync();
   });
 })();
@@ -127,6 +125,11 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   html { background: var(--surface); } /* 하단 홈 인디케이터(제스처 바) 뒤는 흰색 */
+  /* 홈 화면 앱: 흰 상태바와 자연스럽게 이어지도록 상단 그라데이션을 흰색에서 시작 */
+  @media (display-mode: standalone) {
+    .hero { background: linear-gradient(180deg, var(--surface) 0%, var(--hero-top) 32%, var(--hero-mid) 62%, var(--bg) 100%) !important; }
+    .page { background: linear-gradient(180deg, var(--surface) 0, var(--hero-top) 64px, var(--hero-mid) 140px, var(--bg) 240px) no-repeat !important; }
+  }
   body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; word-break: keep-all; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .app { max-width: 440px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
