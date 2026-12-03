@@ -162,6 +162,15 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   .hero-thumb { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 1px var(--line); }
   .hero-date { margin-top: 4px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .sync { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
+  /* 노션 저장 연결 카드 */
+  .notion-box { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+  .notion-box .sync { margin: 0; font-size: 13px; line-height: 1.5; }
+  .notion-box .sync[data-s="shared"] { color: var(--ok-blue); }
+  .notion-box .sync[data-s="key"], .notion-box .sync[data-s="offline"], .notion-box .sync[data-s="old"] { color: var(--accent); }
+  .nt-form { display: flex; gap: 8px; }
+  .nt-form input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; font-size: 14px; background: var(--surface); color: var(--ink); }
+  .nt-btn { height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .nt-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .live-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
   .switch { width: 34px; height: 20px; border-radius: 999px; background: var(--line); position: relative; transition: background .2s; }
   .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
@@ -795,11 +804,14 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   rebuild();
 
   // ---------- 공유 저장 ----------
-  const COLLS = ['edits', 'tasks', 'checks', 'apps', 'done'];
-  const remote = { db: null, readOnly: false, warned: false, status: 'local', seen: {}, synced: { edits: {}, tasks: {}, checks: {}, apps: {}, done: {} }, chains: {} };
+  const COLLS = ['edits', 'tasks', 'checks', 'apps', 'done', 'budget', 'phrases'];
+  const remote = { db: null, notion: false, readOnly: false, warned: false, status: 'local', seen: {}, synced: Object.fromEntries(COLLS.map((c) => [c, {}])), chains: {} };
   function currentMaps() {
     const done = {}; state.done.forEach((id) => { done[id] = true; });
-    return { edits, tasks: taskEdits, checks: checkEdits, apps: Array.isArray(appsEdit) ? { all: appsEdit } : {}, done };
+    return {
+      edits, tasks: taskEdits, checks: checkEdits, apps: Array.isArray(appsEdit) ? { all: appsEdit } : {}, done,
+      budget: budgetEdit ? { all: budgetEdit } : {}, phrases: Array.isArray(phrasesEdit) ? { all: phrasesEdit } : {},
+    };
   }
   function writeDoc(path, value) { // 같은 문서는 한 번에 하나씩 순서대로
     const run = () => (value === undefined ? remote.db.doc(path).delete() : remote.db.doc(path).set({ v: value }));
@@ -808,6 +820,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       if (e?.code === 'invalid_argument') { remote.readOnly = true; setSync('readonly'); warnReadOnly(); }
       else if (e?.code === 'unavailable' || e?.code === 'resource_exhausted') setTimeout(() => writeDoc(path, value), 1500 + Math.random() * 1500);
       else if (e?.code === 'quota_exceeded') toast('저장 공간이 가득 차서 저장하지 못했어요');
+      else if (e?.code === 'key') { notionFail('key'); }
       else toast(`공유 저장에 실패했어요 (${e?.code || '알 수 없음'}). 이 기기에는 저장돼 있어요`);
     });
   }
@@ -838,7 +851,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   //  → github-upload/data.js 도 함께 갱신되므로 그 파일을 GitHub에 올리면 모두에게 반영됨
   let fileTimer = null;
   function saveDataFile() {
-    if (!LOCAL_FILE) return;
+    if (!LOCAL_FILE || remote.notion) return; // 노션 연결 중에는 노션이 저장소
     clearTimeout(fileTimer);
     fileTimer = setTimeout(async () => {
       const data = { ...T, done: [...state.done], savedAt: new Date().toISOString() };
@@ -878,13 +891,19 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     else if (c === 'checks') fill(checkEdits);
     else if (c === 'apps') appsEdit = map.all ? clone(map.all) : null;
     else if (c === 'done') { state.done.clear(); Object.keys(map).forEach((k) => map[k] && state.done.add(k)); }
+    else if (c === 'budget') budgetEdit = map.all ? clone(map.all) : null;
+    else if (c === 'phrases') phrasesEdit = Array.isArray(map.all) ? clone(map.all) : null;
     rebuild();
-    if (pushUp) persist();
+    persist(); // 이 기기에도 저장 (바뀐 것만 공유 저장소로 올라감)
     scheduleRender();
   }
 
   // 저장 상태 안내 문구
   function syncLabel() {
+    if (remote.notion && remote.status === 'shared') return '노션에 저장 중이에요. 다른 기기에서도 같은 내용이 보여요';
+    if (remote.status === 'key') return '여행 코드가 맞지 않아요. 다시 입력해 주세요';
+    if (remote.status === 'offline') return '노션에 연결하지 못했어요. 이 기기에 저장해 두고 다시 시도할게요';
+    if (remote.status === 'old') return '새 버전이 있어요. 앱을 닫았다가 다시 열어 주세요';
     if (remote.status === 'shared') return '함께 저장 중이에요. 바꾼 내용이 같이 보는 사람에게 바로 보여요';
     if (remote.status === 'readonly') return '보기 권한만 있어요. 바꾼 내용은 이 기기에만 저장돼요';
     if (remote.status === 'connecting') return '공유 저장소에 연결하는 중…';
@@ -893,6 +912,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   function setSync(s) {
     remote.status = s;
     document.querySelectorAll('.sync').forEach((el) => { el.textContent = syncLabel(); el.dataset.s = s; });
+    if (state.tab === 'prep' && !document.activeElement?.matches?.('#notion-key')) renderPrep();
   }
   // 입력 중이거나 수정 팝업이 열려 있으면 화면 갱신을 잠시 미룸
   let renderPending = false;
@@ -905,7 +925,110 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     if (bs) drawBlockSheet();
   }
   document.addEventListener('focusout', () => setTimeout(() => { if (renderPending) scheduleRender(); }, 0));
+  // ---------- 노션 저장 (중계 서버: notion-worker/worker.js) ----------
+  // 배포한 Cloudflare Worker 주소. 비어 있으면 노션 저장 기능을 숨김
+  const NOTION_RELAY = 'https://shanghai-trip-notion.ps9166.workers.dev';
+  const relayUrl = () => store.get('notionUrl', null) || NOTION_RELAY;
+  const NOTION_OK = () => !!relayUrl() && (!LOCAL_FILE || /[?&]notion=1/.test(location.search));
+  function notionDb(base, key) {
+    const H = { 'X-Trip-Key': key, 'Content-Type': 'application/json' };
+    const subs = {}; const last = {};
+    let pending = 0, gen = 0;
+    const fail = (r) => Object.assign(new Error(String(r.status)), { code: r.status === 401 ? 'key' : r.status === 429 || r.status >= 500 ? 'unavailable' : 'error' });
+    async function raw() {
+      const r = await fetch(base + '/all', { headers: H, cache: 'no-store' });
+      if (!r.ok) { const e = fail(r); try { e.detail = (await r.json()).message; } catch {} throw e; }
+      return r.json();
+    }
+    async function pull() {
+      const g = gen;
+      const all = await raw();
+      if (pending || g !== gen) return; // 저장 중에 받은 예전 내용은 버림
+      Object.entries(subs).forEach(([c, cb]) => {
+        const map = all[c] || {}; const s = JSON.stringify(map);
+        if (last[c] === s) return; last[c] = s;
+        cb({ docs: Object.entries(map).map(([id, v]) => ({ id, data: () => ({ v }) })) });
+      });
+    }
+    const send = async (path, method, body) => {
+      pending++; gen++;
+      try {
+        const r = await fetch(base + '/doc/' + path.split('/').map(encodeURIComponent).join('/'), { method, headers: H, body });
+        if (!r.ok) throw fail(r);
+      } finally { pending--; gen++; }
+    };
+    return {
+      raw, pull,
+      doc: (path) => ({ set: ({ v }) => send(path, 'PUT', JSON.stringify({ v })), delete: () => send(path, 'DELETE') }),
+      collection: (c) => ({ onSnapshot(cb) { subs[c] = cb; } }),
+    };
+  }
+  function notionFail(code) {
+    clearInterval(remote.poll); remote.db = null; remote.notion = code !== 'key';
+    if (code === 'key') store.set('notionKey', null);
+    setSync(code === 'key' ? 'key' : 'offline');
+    if (code !== 'key') { clearTimeout(remote.retry); remote.retry = setTimeout(() => { if (!remote.db) connectNotion(); }, 30000); }
+  }
+  async function connectNotion() {
+    const key = store.get('notionKey', null);
+    if (!key) return setSync('local');
+    setSync('connecting');
+    const db = notionDb(relayUrl(), key);
+    let all;
+    try { all = await db.raw(); } catch (e) {
+      console.warn('notion', e);
+      if (e.detail) toast(`노션 오류: ${e.detail}`);
+      return notionFail(e.code);
+    }
+    const base = all.meta?.base;
+    if (base && T.savedAt && T.savedAt < base) { setSync('old'); return; } // 예전 버전 앱: 덮어쓰지 않음
+    if (T.savedAt && base !== T.savedAt) {
+      // 새 data.js가 올라옴(노션 내용을 합쳐서 올림) → 노션에 남은 예전 변경분 정리, 완료 체크는 유지
+      try {
+        for (const c of COLLS) if (c !== 'done') for (const k of Object.keys(all[c] || {})) await db.doc(`${c}/${k}`).delete();
+        await db.doc('meta/base').set({ v: T.savedAt });
+      } catch (e) { console.warn('notion reset', e); return notionFail(e.code); }
+    }
+    remote.db = db; remote.notion = true; remote.seen = {};
+    COLLS.forEach((c) => { remote.synced[c] = {}; db.collection(c).onSnapshot((snap) => onRemote(c, snap)); });
+    setSync('shared');
+    const tick = () => { if (document.visibilityState === 'visible' && remote.db === db) db.pull().catch((e) => { console.warn('pull', e); if (e.code === 'key') notionFail('key'); }); };
+    tick();
+    clearInterval(remote.poll); remote.poll = setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
+  }
+  function notionSection() {
+    if (!relayUrl() || (LOCAL_FILE && !NOTION_OK())) return '';
+    const on = remote.notion && remote.status === 'shared';
+    return `
+      <section class="section">
+        <div class="section-head"><h3>노션 저장</h3><span>${on ? '연결됨' : '연결 안 됨'}</span></div>
+        <div class="panel notion-box">
+          <p class="sync" data-s="${remote.status}">${esc(syncLabel())}</p>
+          ${on ? `<button class="nt-btn" data-notion="off">연결 끊기</button>` : `
+          <form class="nt-form" data-notion-form>
+            <input id="notion-key" type="password" autocomplete="off" placeholder="여행 코드 입력" aria-label="여행 코드">
+            <button class="nt-btn primary" type="submit">연결</button>
+          </form>`}
+        </div>
+      </section>`;
+  }
+  document.addEventListener('submit', (e) => {
+    if (!e.target.matches('[data-notion-form]')) return;
+    e.preventDefault();
+    const v = $('#notion-key').value.trim();
+    if (!v) return;
+    store.set('notionKey', v); $('#notion-key').blur();
+    connectNotion();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-notion="off"]')) return;
+    clearInterval(remote.poll); remote.db = null; remote.notion = false; store.set('notionKey', null);
+    setSync('local'); toast('노션 연결을 끊었어요. 이제 이 기기에만 저장돼요');
+  });
+
   async function connectRemote() {
+    if (NOTION_OK()) return connectNotion();
     if (!window.claude?.use) return setSync('local');
     setSync('connecting');
     let db = null;
@@ -1580,6 +1703,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
               : `<div class="app-row">${body}</div>`;
           }).join('') || '<p class="empty">앱이 없어요</p>'}</div>
         </section>
+        ${notionSection()}
         </div>
       </div>`;
     if (focusId) document.getElementById(focusId)?.focus();

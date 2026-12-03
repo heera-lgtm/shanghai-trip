@@ -9,6 +9,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (req.headers.has('X-Trip-Key')) return; // 노션 중계 서버 요청은 저장해 두지 않고 그대로 보냄
   // 브라우저 임시 저장본(최대 10분)을 쓰지 않고 항상 서버에 최신인지 확인
   const sameOrigin = new URL(req.url).origin === location.origin;
   const net = sameOrigin ? fetch(req.mode === 'navigate' ? req.url : req, { cache: 'no-cache' }) : fetch(req);
