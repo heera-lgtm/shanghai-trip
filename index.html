@@ -5,14 +5,21 @@
 <title>우리의 상하이 여행</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 열림 -->
-<link rel="manifest" href="manifest.webmanifest?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
 <meta name="theme-color" content="#FFFFFF">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="상하이 여행">
-<link rel="apple-touch-icon" href="icons/app-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="icons/selfie-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/selfie-192.png">
+<link rel="preload" as="image" href="icons/splash.jpg">
+<style>
+  /* 스플래시: 앱을 열 때 한 번 보여주고 사라짐 (탭하면 바로 닫힘) */
+  #splash { position: fixed; inset: 0; z-index: 9999; background: #69A6F6; display: flex; justify-content: center; transition: opacity .45s ease; }
+  #splash img { width: 100%; max-width: 440px; height: 100%; object-fit: cover; object-position: center top; }
+  #splash.out { opacity: 0; pointer-events: none; }
+</style>
 <script>
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 // 안드로이드 앱은 상태바와 하단 제스처 영역을 같은 테마 색으로 칠함 → 흰색 고정 (아이콘·글자 검정)
@@ -22,6 +29,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   let raf = 0;
   const sync = () => {
     raf = 0;
+    if (document.getElementById('splash')?.classList.contains('out') === false) return; // 스플래시 중에는 하늘색 유지
     const c = document.getElementById('driver')?.classList.contains('open') ? '#111111' : '#FFFFFF';
     if (meta.content !== c) meta.content = c;
   };
@@ -147,7 +155,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--hero-top); padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(240,9,11,.08); }
   .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-  .hero h1 { margin: 0; font-size: 26px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
+  .hero h1 { margin: 0; font-size: 24px; line-height: 1.3; letter-spacing: -0.03em; font-weight: 800; text-wrap: balance; }
   .hero-date { margin-top: 4px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .sync { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--ink-3); }
   .live-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
@@ -604,6 +612,26 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="icons/splash.jpg" alt=""></div>
+<script>
+// 앱을 새로 열 때만 보여줌 (같은 창에서 새로고침하면 생략)
+(() => {
+  const el = document.getElementById('splash');
+  let seen = false;
+  try { seen = sessionStorage.getItem('dbd:splash') === '1'; sessionStorage.setItem('dbd:splash', '1'); } catch (e) {}
+  if (seen) { el.remove(); return; }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const prev = meta.content; meta.content = '#69A6F6';
+  let done = false;
+  const hide = () => {
+    if (done) return; done = true;
+    meta.content = prev; el.classList.add('out');
+    setTimeout(() => el.remove(), 500);
+  };
+  el.addEventListener('click', hide);
+  setTimeout(hide, 1800);
+})();
+</script>
 <div class="app" id="app">
   <header class="hero" id="hero"></header>
   <main id="view"></main>
@@ -689,7 +717,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   // 태그: 종류(회색) + 주의(레드)
   const TAGS = {
     flight: '항공', arrive: '도착', depart: '출발', stay: '숙소', sight: '관광', food: '음식점', meal: '식사',
-    shop: '쇼핑', view: '야경·뷰', move: '이동', reserve: '예약 필요', booked: '예약완료', passport: '여권 필수', cold: '추위 대비', indoor: '실내 위주',
+    shop: '쇼핑', view: '야경 뷰', move: '이동', reserve: '예약 필요', booked: '예약완료', passport: '여권 필수', cold: '추위 대비', indoor: '실내 위주',
   };
   const TAG_LABEL = { ...TAGS, deadline: '출발' }; // 예전 '출발 마감' 태그는 '출발'로 표시
   const TAG_ALERT = new Set(['reserve', 'passport']); // 레드
@@ -700,7 +728,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     const plain = tags.filter((t) => !TAG_ALERT.has(t) && !TAG_OK.has(t)).map((t) => TAG_LABEL[t]);
     const marks = tags.filter((t) => TAG_ALERT.has(t) || TAG_OK.has(t));
     if (!plain.length && !marks.length) return withSub && b.sub ? `<span class="tl-meta"><span>${esc(b.sub)}</span></span>` : '';
-    return `<span class="tl-meta">${plain.length ? `<span>${esc(plain.join(' · '))}</span>` : ''}${marks.map((t) => `<em${TAG_OK.has(t) ? ' class="ok"' : TAG_PASS.has(t) ? ' class="pass"' : ''}>${esc(TAG_LABEL[t])}</em>`).join('')}</span>`;
+    return `<span class="tl-meta">${plain.length ? `<span>${esc(plain.join(', '))}</span>` : ''}${marks.map((t) => `<em${TAG_OK.has(t) ? ' class="ok"' : TAG_PASS.has(t) ? ' class="pass"' : ''}>${esc(TAG_LABEL[t])}</em>`).join('')}</span>`;
   }
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -775,7 +803,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       if (e?.code === 'invalid_argument') { remote.readOnly = true; setSync('readonly'); warnReadOnly(); }
       else if (e?.code === 'unavailable' || e?.code === 'resource_exhausted') setTimeout(() => writeDoc(path, value), 1500 + Math.random() * 1500);
       else if (e?.code === 'quota_exceeded') toast('저장 공간이 가득 차서 저장하지 못했어요');
-      else toast(`공유 저장에 실패했어요 (${e?.code || '알 수 없음'}) · 이 기기에는 저장돼 있어요`);
+      else toast(`공유 저장에 실패했어요 (${e?.code || '알 수 없음'}). 이 기기에는 저장돼 있어요`);
     });
   }
   function warnReadOnly() {
@@ -822,7 +850,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
         [edits, taskEdits, checkEdits].forEach((o) => Object.keys(o).forEach((k) => delete o[k]));
         appsEdit = null;
         store.set('edits', edits); store.set('taskEdits', taskEdits); store.set('checkEdits', checkEdits); store.set('apps', null);
-        if (!saveDataFile.told) { saveDataFile.told = true; toast('data.js에 저장했어요 · GitHub에 올리면 반영돼요'); }
+        if (!saveDataFile.told) { saveDataFile.told = true; toast('data.js에 저장했어요. GitHub에 올리면 반영돼요'); }
       } catch (e) { console.warn('data.js 저장 실패', e); toast('data.js 파일 저장에 실패했어요'); }
     }, 700);
   }
@@ -852,10 +880,10 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 
   // 저장 상태 안내 문구
   function syncLabel() {
-    if (remote.status === 'shared') return '함께 저장 중 · 바꾼 내용이 같이 보는 사람에게 바로 보여요';
-    if (remote.status === 'readonly') return '보기 권한 · 바꾼 내용은 이 기기에만 저장돼요';
+    if (remote.status === 'shared') return '함께 저장 중이에요. 바꾼 내용이 같이 보는 사람에게 바로 보여요';
+    if (remote.status === 'readonly') return '보기 권한만 있어요. 바꾼 내용은 이 기기에만 저장돼요';
     if (remote.status === 'connecting') return '공유 저장소에 연결하는 중…';
-    return '이 기기에 저장돼요 · 다른 사람에게는 공유되지 않아요';
+    return '이 기기에 저장돼요. 다른 사람에게는 공유되지 않아요';
   }
   function setSync(s) {
     remote.status = s;
@@ -950,10 +978,10 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
 
   // ---------- 헤더 ----------
   function tripStatus() {
-    if (state.live) return `여행 중 · ${DEMO_NOW.day}일차`;
+    if (state.live) return `여행 중 ${DEMO_NOW.day}일차`;
     const { iso } = localNow();
     const today = T.days.find((x) => x.date === iso);
-    if (today) return `여행 중 · ${today.n}일차`;
+    if (today) return `여행 중 ${today.n}일차`;
     const diff = isoDiff(T.startDate, iso);
     return diff > 0 ? `D-${diff}` : '여행 완료';
   }
@@ -1008,7 +1036,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       <div class="place ${opts.phrase ? 'phrase' : ''}">
         <div class="place-txt">
           <small>${esc(p.ko)}</small>
-          <span class="local">${esc(p.local)}${p.addr ? `<span class="addr"> · ${esc(p.addr)}</span>` : ''}</span>
+          <span class="local">${esc(p.local)}${p.addr ? `<span class="addr">, ${esc(p.addr)}</span>` : ''}</span>
         </div>
         <div class="place-actions">
           <button class="pa" data-copy="${esc(kw)}" aria-label="${esc(p.ko)} 현지어 복사">${ic('copy')}</button>
@@ -1110,7 +1138,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     if (pins.length > 1) L.polyline(pins.route, { color: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), weight: 3, opacity: .7, dashArray: '6 8' }).addTo(mapInst);
 
     pins.forEach((s) => {
-      const label = s.nums.join('·');
+      const label = s.nums.join(',');
       const w = 28 + (s.nums.length - 1) * 16;
       const m = L.marker(s.geo, {
         icon: L.divIcon({ className: '', html: `<div class="pin ${s.status}" style="width:${w}px">${label}</div>`, iconSize: [w, 28], iconAnchor: [w / 2, 14] }),
@@ -1172,7 +1200,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
             // 직접 적어 둔 거리(예: '2km:')가 있으면 그 값을, 없으면 지도 좌표로 계산한 거리를 앞에 표시
             const t = b.transitNext.text, rest = stripKm(t);
             const km = rest !== t ? t.slice(0, t.length - rest.length).replace(/[\s:·\-]+$/, '').trim() : legDistance(day, i);
-            return km ? `<b class="tl-km">${esc(km)}</b> · ${esc(rest)}` : esc(t);
+            return km ? `<b class="tl-km">${esc(km)}</b> ${esc(rest)}` : esc(t);
           })()}</span>
         </div>` : '<div class="tl-gap"></div>'}`;
   }
@@ -1184,7 +1212,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     return `
           ${f ? `<button class="flight-entry" data-flight="${key}">
             <span class="fe-ic">${ic('plane')}</span>
-            <span class="fe-txt"><b>항공편 정보</b><span>${esc(f.airline)}${f.no ? ' ' + esc(f.no) : ''} · ${esc(f.from.time)} ${esc(airportCode(f.from.name))} → ${esc(f.to.time)} ${esc(airportCode(f.to.name))}</span></span>
+            <span class="fe-txt"><b>항공편 정보</b><span>${esc(f.airline)}${f.no ? ' ' + esc(f.no) : ''}, ${esc(f.from.time)} ${esc(airportCode(f.from.name))} → ${esc(f.to.time)} ${esc(airportCode(f.to.name))}</span></span>
             ${ic('chev')}
           </button>` : ''}
           ${b.places?.length ? `<div class="places">${b.places.map((p) => placeHTML(p)).join('')}</div>` : ''}
@@ -1192,7 +1220,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
           ${notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
           ${(b.alternatives || []).map((a) => `
             <div class="alt">
-              <span class="alt-when">${ic('branch', 'icon')} ${esc(a.when)} · 대안</span>
+              <span class="alt-when">${ic('branch', 'icon')} ${esc(a.when)} 대안</span>
               <div class="alt-main">
                 <div><b>${esc(a.ko)}</b><span class="local">${esc(a.local)}</span></div>
                 <div class="place-actions">
@@ -1222,7 +1250,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     $('#sheet').innerHTML = `
       <div class="grip"></div>
       <div class="bs-head">
-        <span class="bs-n">${dn}일차 · ${bi + 1}번째 일정</span>
+        <span class="bs-n">${dn}일차 ${bi + 1}번째 일정</span>
         <h4 id="sheet-title">${esc(b.title)}</h4>
         ${b.sub ? `<p class="bs-sub">${esc(b.sub)}</p>` : ''}
         ${metaHTML(b, false)}
@@ -1270,7 +1298,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     const chip = (d) => {
       const dt = new Date(d.date + 'T00:00:00');
       const w = WEEK[dt.getDay()];
-      return d.n === state.day ? `${d.n}일차·${dt.getMonth() + 1}.${dt.getDate()}(${w})` : `${d.n}일차(${w})`;
+      return d.n === state.day ? `${d.n}일차 ${dt.getMonth() + 1}.${dt.getDate()}(${w})` : `${d.n}일차(${w})`;
     };
     let html = `
       <div class="daybar" role="tablist" aria-label="일자 선택">
@@ -1596,8 +1624,8 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   // 가계부 한 줄: [아이콘] 항목 / 결제한 사람 ······ -금액 / 상태
   function ledgerRow(x) {
     const each = x.payer === '각자';
-    const who = each ? (x.note || '각자 부담') : `${x.payer} 결제${x.note ? ` · ${x.note}` : ''}`;
-    const st = x.status === 'reserved' ? `<em>${x.est ? '예약 · 예상 금액' : '예약 (결제 전)'}</em>` : x.est ? '예상 금액' : '결제 완료';
+    const who = each ? (x.note || '각자 부담') : `${x.payer} 결제${x.note ? `, ${x.note}` : ''}`;
+    const st = x.status === 'reserved' ? `<em>${x.est ? '예약, 예상 금액' : '예약 (결제 전)'}</em>` : x.est ? '예상 금액' : '결제 완료';
     return `
       <div class="led-row">
         <span class="led-ic"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${BI[catOf(x.title, x.cat)] || BI.etc}</svg></span>
@@ -1655,11 +1683,11 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   }
   function fxMetaText() {
     const r = `1위안 = ${fxFmt(fx.rate, 2)}원`;
-    if (fx.loading) return `${r} · 최신 환율 불러오는 중…`;
-    if (!fx.live) return `${r} (대략) · 최신 환율을 불러오지 못했어요`;
+    if (fx.loading) return `${r}, 최신 환율 불러오는 중…`;
+    if (!fx.live) return `${r} (대략), 최신 환율을 불러오지 못했어요`;
     const d = new Date(fx.at);
     const when = `${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 기준`;
-    return `${r} · ${when}${fx.failed ? ' (새로 불러오지 못했어요)' : ''}`;
+    return `${r}, ${when}${fx.failed ? ' (새로 불러오지 못했어요)' : ''}`;
   }
   function drawFxMeta() { const m = document.getElementById('fx-meta'); if (m) m.textContent = fxMetaText(); }
   function fxHTML() {
@@ -1692,7 +1720,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     const total = list.reduce((s, x) => s + (+x.amount || 0), 0);
     const editing = !!be[sec];
     const open = editing || !fold || moneyOpen[sec];
-    const sum = `<span class="lg-sum">${total ? `-${won(total)} · ` : ''}${list.length}건</span>`;
+    const sum = `<span class="lg-sum">${total ? `-${won(total)} (${list.length}건)` : `${list.length}건`}</span>`;
     const head = fold
       ? `<button class="lg-head" data-mo="${sec}" aria-expanded="${open}"><span class="lg-title">${title}</span>${sum}${ic('chev', 'icon lg-chev')}</button>`
       : `<div class="lg-head"><span class="lg-title">${title}</span>${sum}</div>`;
@@ -1979,7 +2007,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     if (!box) return;
     box.innerHTML = groups.filter((g) => g.list.length).map((g) => `
           <section class="section">
-            <div class="section-head"><h3>${g.d.n}일차 · ${fmtDate(g.d.date)}</h3><span>${g.list.length}곳</span></div>
+            <div class="section-head"><h3>${g.d.n}일차 ${fmtDate(g.d.date)}</h3><span>${g.list.length}곳</span></div>
             <div class="places">${g.list.map((p) => placeHTML(p)).join('')}</div>
           </section>`).join('') || '<p class="proto-note">검색 결과가 없어요</p>';
   }
@@ -2083,7 +2111,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     const parts = [];
     if (hasOp) parts.push(`= ${fxFmt(v, 2)}${unit}`);
     if (qa.cur === 'CNY' && v) parts.push(`약 ${won(krw)} (1위안 = ${fxFmt(fx.rate, 2)}원)`);
-    $('#qa-conv').textContent = parts.join(' · ');
+    $('#qa-conv').textContent = parts.join(', ');
   }
   function qaKey(k) {
     const last = qa.expr.slice(-1);
@@ -2152,7 +2180,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); } catch {} ta.remove();
     }
-    toast(`복사했어요 · ${text}`);
+    toast(`복사했어요: ${text}`);
   }
 
   // ---------- 확인 시트 ----------
@@ -2211,8 +2239,8 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       <section class="ed-sec">
         <div class="ed-sec-head"><h3>기본 정보</h3></div>
         <div class="ed-card">
-          ${fld('일정 제목', 'title', d.title, { ph: '예: 늦은 점심 · 경운화 베이징덕' })}
-          ${fld('한 줄 설명', 'sub', d.sub || '', { optional: true, ph: '예: 미슐랭 · 상하이 요리' })}
+          ${fld('일정 제목', 'title', d.title, { ph: '예: 늦은 점심, 경운화 베이징덕' })}
+          ${fld('한 줄 설명', 'sub', d.sub || '', { optional: true, ph: '예: 미슐랭, 상하이 요리' })}
         </div>
       </section>
 
@@ -2224,7 +2252,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
       </section>
 
       <section class="ed-sec">
-        <div class="ed-sec-head"><h3>장소</h3><span>현지어는 택시·지도 검색에 쓰여요</span></div>
+        <div class="ed-sec-head"><h3>장소</h3><span>현지어는 택시와 지도 검색에 쓰여요</span></div>
         ${d.places.map((p, i) => `
           <div class="ed-card">
             <div class="ed-group-head">장소 ${i + 1}${delBtn(`places.${i}`, `장소 ${i + 1}`)}</div>
